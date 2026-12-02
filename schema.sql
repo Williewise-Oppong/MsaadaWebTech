@@ -22,7 +22,7 @@ CREATE TABLE Volunteer_Profiles (
     bio TEXT,
     availability VARCHAR(100),
     location VARCHAR(100),
-    FOREIGN KEY (user_id) REFERENCES NGO_Profiles(user_id)
+    FOREIGN KEY (user_id) REFERENCES Users(user_id)
 );
 
 CREATE TABLE Volunteer_Skills (
