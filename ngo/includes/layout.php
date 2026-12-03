@@ -45,7 +45,7 @@ function formfooter()
 
 // Opens the HTML page. Call this first on every page.
 // $width is 'wide' (1100px) or 'narrow' (760px).
-function formpage_start($title, $current_page, $width = 'wide', $id)
+function formpage_start($title, $current_page, $id, $width = 'wide')
 {
     ?>
 <!doctype html>
