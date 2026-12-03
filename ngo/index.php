@@ -5,4 +5,4 @@ require_once __DIR__ . '/includes/init.php';
 $keywords = $_GET['keywords'] ?? '';
 $place    = $_GET['place'] ?? '';
 
-render_opportunities_page($keywords, $place);
+formopportunities_page($keywords, $place);

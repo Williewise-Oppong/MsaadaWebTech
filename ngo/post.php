@@ -9,4 +9,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $note = ($_POST['save'] === 'draft') ? 'Saved as a draft.' : 'Opportunity published.';
 }
 
-render_post_page($note);
+formpost_page($note);

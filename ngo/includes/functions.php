@@ -3,7 +3,7 @@
 // Small helpers and SAMPLE DATA.
 // The sample functions return plain arrays. Replace their insides with
 // database queries and keep the same array keys, and every page keeps working.
-
+include "database.php";
 // Make text safe to print inside HTML. Use it on every value from the database.
 function e($text)
 {
@@ -11,51 +11,65 @@ function e($text)
 }
 
 // BACKEND: the name of the logged-in NGO.
-function current_ngo_name()
-{
-    return 'Healthy Villages Ghana';
+function current_ngo_name($id)
+{    global $conn;
+
+    $statement = $conn->prepare("SELECT org_name FROM NGO_Profiles WHERE id = ?");
+    $statement->bind_param("i", $id);   // "s" means the value is an string
+    $statement->execute();//execute sql
+    $result = $statement->get_result();// retrieves the result set
+
+    return $result->fetch_assoc();
 }
 
 // BACKEND: all opportunities posted by this NGO.
 // status is one of: open, paused, closed
-function get_opportunities()// add database
+function get_opportunities($id)// add database
 {
-    return [//structure, should just returfn an array from database
-        ['id' => 1, 'title' => 'Community Health Outreach Volunteer', 'location' => 'Accra, Ghana', 'commitment' => 'Part-time',
-         'posted' => '12 Nov 2026', 'status' => 'open', 'applicants' => 14, 'new' => 5],
-        ['id' => 2, 'title' => 'Weekend Literacy Tutor', 'location' => 'Kumasi, Ghana', 'commitment' => 'Weekends',
-         'posted' => '20 Nov 2026', 'status' => 'open', 'applicants' => 6, 'new' => 2],
-        ['id' => 3, 'title' => 'Social Media Volunteer', 'location' => 'Remote', 'commitment' => '',
-         'posted' => '2 Nov 2026', 'status' => 'paused', 'applicants' => 3, 'new' => 0],
-        ['id' => 4, 'title' => 'Tree Planting Day Coordinator', 'location' => 'Takoradi, Ghana', 'commitment' => 'One-time',
-         'posted' => '1 Oct 2026', 'status' => 'closed', 'applicants' => 21, 'new' => 0],
-    ];
+    global $conn;
+
+    $statement = $conn->prepare("SELECT * FROM Opportunities WHERE ngo_id = ?");
+    $statement->bind_param("i", $id);   // "s" means the value is an string
+    $statement->execute(); //execute sql
+    $result = $statement->get_result();
+    $opportunity = [];
+    while ($row = $result->fetch_assoc()) {
+        $opportunity[] = $row;
+    }
+    return $opportunity;
 }
 
 // BACKEND: one opportunity with its full details, or null if it does not exist.
 function get_opportunity($id) // add database
 {
-    foreach (get_opportunities() as $opportunity) {
-        if ($opportunity['id'] === (int) $id) { //structure, should just returfn an array from database
-            // Extra detail fields (sample text, the same for every opportunity)
-            $opportunity['venue']     = 'Kumasi Community School, Kumasi, Ghana';
-            $opportunity['hours']     = 'Weekends, 9am to 12pm';
-            $opportunity['needed']    = 5;
-            $opportunity['deadline']  = '30 December 2026';
-            $opportunity['overview']  = 'We are looking for patient, friendly volunteers to support primary school children with reading and writing every Saturday morning.';
-            $opportunity['duties']    = ['Read aloud with children and listen to them read', 'Help with spelling and handwriting', 'Keep the group calm, kind and encouraging'];
-            $opportunity['needs']     = ['Patient and good with children', 'Able to commit to at least four Saturdays'];
-            return $opportunity;
+    global $conn;
+
+        $statement = $conn->prepare("SELECT * FROM oportunities_dets WHERE id = ?");
+        $statement->bind_param("i", $id);   // "s" means the value is an string
+        $statement->execute(); //execute sql
+        $result = $statement->get_result();
+        $opportunity = [];
+        while ($row = $result->fetch_assoc()) {
+            $opportunity[] = $row;
         }
-    }
-    return null;
+        return $opportunity;
+        
 }
 
 // BACKEND: everyone who applied to one opportunity, newest first.
 // status is one of: new, seen, accepted, rejected
 function get_applicants($opportunity_id) // add database
-{
-    return [ //structure, should just returfn an array from database
+{   global $conn;
+    $statement = $conn->prepare("SELECT a.application_id, a.message, a.status, a.experience, a.phone, p.first_name, p.last_name, p.email, p.bio, s.skill  FROM applications a inner join volunteer_profiles p on  a.volunteer_id= p.id inner join volunteer_skills s on s.volunteer_id= p.user_id WHERE application_id = ?");
+    $statement->bind_param("i", $id);   // "s" means the value is an string
+    $statement->execute(); //execute sql
+    $result = $statement->get_result();
+    $applicant = [];
+    while ($row = $result->fetch_assoc()) {
+        $applicant[] = $row;
+    }
+    return $applicant;
+    /*return [ //structure, should just returfn an array from database
         ['id' => 1, 'name' => 'Ama Mensah', 'location' => 'Kumasi, Ghana', 'applied' => '2 days ago', 'status' => 'new',
          'email' => 'ama.mensah@example.com', 'phone' => '+233 24 123 4567', 'availability' => 'Saturdays, 9am to 12pm',
          'experience' => 'Two years as a volunteer tutor at a church Saturday school', 'skills' => 'Reading support, patience, Twi and English',
@@ -80,7 +94,7 @@ function get_applicants($opportunity_id) // add database
          'email' => 'kofi.adjei@example.com', 'phone' => '+233 55 432 0019', 'availability' => 'Alternate Saturdays',
          'experience' => 'Youth mentor at a local football academy', 'skills' => 'Mentoring, sports, Ga and English',
          'message' => 'I mentor teenagers at a football academy and would like to work with younger children too.'],
-    ];
+    ];*/
 }
 
 // Pick one applicant out of a list by id. If no id is given, return the first one.
