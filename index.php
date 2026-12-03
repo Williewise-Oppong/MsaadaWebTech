@@ -1,4 +1,5 @@
 <?php
+session_start();
 require_once 'database.php';
 if($_SERVER["REQUEST_METHOD"] == "POST"){
     $email = $_POST["email"];
@@ -12,7 +13,17 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
 
     if($user != null){
         if(password_verify($password,$user["password"])){
-            header("Location: volunteer_dashboard.php");
+            // Remember who is logged in, so every other page knows.
+            session_regenerate_id(true);
+            $_SESSION["user_id"] = (int)$user["user_id"];
+            $_SESSION["role"] = (int)$user["role"];
+
+            // role 1 = NGO, role 0 = volunteer
+            if($_SESSION["role"] === 1){
+                //header("Location: ngo/index.php");
+            } else {
+                //header("Location: volunteer_dashboard.php");
+            }
             exit();
         }
         echo"Invalid email or password";

@@ -45,12 +45,17 @@ function band()
 function info_row($icon, $label, $value)
 {
     echo '<div class="inforow">' . icon($icon)
-       . '<div><span class="infolabel">' . e($label) . '</span>' . e($value) . '</div></div>';
+        . '<div><span class="infolabel">' . e($label) . '</span>' . e($value) . '</div></div>';
 }
 
-// A plain bullet list. Pass it an array of strings.
+// A plain bullet list. Pass it an array of strings, or text with one item per line.
 function bullets($items)
 {
+    if (!is_array($items)) {
+        // preg_split('/\R/', ...) splits the text into pieces wherever there's a line break.
+        // \R matches any kind of line break: Windows sends \r\n, Mac and Linux send \n.
+        $items = array_filter(array_map('trim', preg_split('/\R/', (string) $items)));
+    }
     echo '<ul class="bullets">';
     foreach ($items as $item) {
         echo '<li>' . e($item) . '</li>';
@@ -63,21 +68,21 @@ function bullets($items)
 // The pill-shaped search bar. It sends ?keywords=...&place=... to the same page.
 function search_bar($keywords = '', $place = '')
 {
-    ?>
+?>
     <form class="searchbar" action="index.php" method="get">
         <div class="searchfield">
             <?php echo icon('search'); ?>
             <input class="searchinput" type="text" name="keywords" value="<?php echo e($keywords); ?>"
-                   placeholder="Opportunity title or keywords" aria-label="Search your opportunities">
+                placeholder="Opportunity title or keywords" aria-label="Search your opportunities">
         </div>
         <div class="searchfield">
             <?php echo icon('pin'); ?>
             <input class="searchinput" type="text" name="place" value="<?php echo e($place); ?>"
-                   placeholder="City or Remote" aria-label="Location">
+                placeholder="City or Remote" aria-label="Location">
         </div>
         <button class="btn" type="submit">Search</button>
     </form>
-    <?php
+<?php
 }
 
 // ---------- Opportunities list ----------
@@ -95,7 +100,7 @@ function opportunity_card($opportunity)
     if ($opportunity['status'] !== 'open') {
         $posted .= ' · ' . ucfirst($opportunity['status']);
     }
-    ?>
+?>
     <a class="oppcard" href="opportunity.php?id=<?php echo (int) $opportunity['id']; ?>">
         <span>
             <span class="oppname"><?php echo e($opportunity['title']); ?></span>
@@ -109,7 +114,7 @@ function opportunity_card($opportunity)
             <?php } ?>
         </span>
     </a>
-    <?php
+<?php
 }
 
 // A stack of cards. Pass it the array from get_opportunities().
@@ -129,7 +134,7 @@ function opportunity_list($opportunities)
 // Top of the details page: back link, title, organisation, place and date.
 function opportunity_head($opportunity)
 {
-    ?>
+?>
     <a class="backlink" href="index.php">‹ Your opportunities</a>
     <div class="detailhead">
         <h1 class="detailtitle"><?php echo e($opportunity['title']); ?></h1>
@@ -137,7 +142,7 @@ function opportunity_head($opportunity)
         <span class="oppmeta"><?php echo e($opportunity['location'] . ' · ' . $opportunity['commitment']); ?></span>
         <span class="oppmeta">Posted <?php echo e($opportunity['posted']); ?></span>
     </div>
-    <?php
+<?php
 }
 
 // The "Opportunity details" section: four icon rows.
@@ -200,20 +205,20 @@ function applicant_list($opportunity_id, $applicants, $selected_id)
 // (accepted or rejected) for this applicant, then reload.
 function decision_buttons($opportunity_id, $applicant_id)
 {
-    ?>
+?>
     <form class="panebuttons" method="post"
-          action="opportunity.php?id=<?php echo (int) $opportunity_id; ?>&applicant=<?php echo (int) $applicant_id; ?>#applicants">
+        action="opportunity.php?id=<?php echo (int) $opportunity_id; ?>&applicant=<?php echo (int) $applicant_id; ?>#applicants">
         <button class="btn" type="submit" name="decision" value="accepted">Accept</button>
         <button class="btn btnoutline" type="submit" name="decision" value="rejected">Reject</button>
     </form>
-    <?php
+<?php
 }
 
 // The panel on the right: name, buttons, message, details and contact.
 // $note is an optional one-line message such as "You accepted Esi Owusu."
 function applicant_detail($opportunity_id, $applicant, $note = '')
 {
-    ?>
+?>
     <div class="applicantpane">
         <div class="section">
             <h3 class="panename"><?php echo e($applicant['name']); ?></h3>
@@ -247,7 +252,7 @@ function applicant_detail($opportunity_id, $applicant, $note = '')
             ?>
         </div>
     </div>
-    <?php
+<?php
 }
 
 // The whole applicants block: heading, list on the left, details on the right.
@@ -264,17 +269,18 @@ function applicants($opportunity_id, $applicants, $selected_id, $note = '')
 // ---------- Forms ----------
 
 // A text box. Example: field('Location', 'location', 'Kumasi, Ghana');
-function field($label, $name, $value = '')
+// $type can be 'text', 'date', 'number', and so on.
+function field($label, $name, $value = '', $type = 'text')
 {
     echo '<div class="formgroup"><label class="formlabel" for="' . e($name) . '">' . e($label) . '</label>'
-       . '<input class="formfield" type="text" id="' . e($name) . '" name="' . e($name) . '" value="' . e($value) . '"></div>';
+        . '<input class="formfield" type="' . e($type) . '" id="' . e($name) . '" name="' . e($name) . '" value="' . e($value) . '"></div>';
 }
 
 // A dropdown. $options is a simple list of words.
 function select_field($label, $name, $options, $selected = '')
 {
     echo '<div class="formgroup"><label class="formlabel" for="' . e($name) . '">' . e($label) . '</label>'
-       . '<select class="formfield formselect" id="' . e($name) . '" name="' . e($name) . '">';
+        . '<select class="formfield formselect" id="' . e($name) . '" name="' . e($name) . '">';
     foreach ($options as $option) {
         $mark = ($option === $selected) ? ' selected' : '';
         echo '<option' . $mark . '>' . e($option) . '</option>';
@@ -286,13 +292,13 @@ function select_field($label, $name, $options, $selected = '')
 function textarea_field($label, $name, $rows, $value = '')
 {
     echo '<div class="formgroup"><label class="formlabel" for="' . e($name) . '">' . e($label) . '</label>'
-       . '<textarea class="formfield" id="' . e($name) . '" name="' . e($name) . '" rows="' . (int) $rows . '">' . e($value) . '</textarea></div>';
+        . '<textarea class="formfield" id="' . e($name) . '" name="' . e($name) . '" rows="' . (int) $rows . '">' . e($value) . '</textarea></div>';
 }
 
 // The whole "post an opportunity" form.
 function opportunity_form()
 {
-    ?>
+?>
     <form class="formbox" method="post" action="post.php">
         <h2 class="formsection">The basics</h2>
         <?php
@@ -302,15 +308,16 @@ function opportunity_form()
         select_field('Commitment', 'commitment', ['Weekends', 'Part-time', 'Remote', 'One-time']);
         echo '</div><div class="formrow">';
         select_field('Cause', 'cause', ['Education', 'Health', 'Environment', 'Community']);
-        field('Volunteers needed', 'needed');
+        field('Volunteers needed', 'needed', '', 'number');
         echo '</div>';
-        field('Application deadline', 'deadline');
+        field('Application deadline', 'deadline', '', 'date');
         ?>
 
         <h2 class="formsection">The details</h2>
         <?php
-        textarea_field('What will volunteers do?', 'description', 5);
-        textarea_field('Skills or requirements (optional)', 'requirements', 3);
+        textarea_field('Short overview', 'overview', 3);
+        textarea_field('What will volunteers do? (one task per line)', 'description', 5);
+        textarea_field('Skills or requirements (optional, one per line)', 'requirements', 3);
         ?>
 
         <div class="formbuttons">
@@ -318,21 +325,21 @@ function opportunity_form()
             <button class="btn btnoutline" type="submit" name="save" value="draft">Save as draft</button>
         </div>
     </form>
-    <?php
+<?php
 }
 
 // The small preview card beside the form.
-function form_preview()
+function form_preview($id, $message = 'Your description will appear here.')
 {
-    ?>
+?>
     <aside class="previewcol">
         <p class="previewlabel">How volunteers will see it</p>
         <div class="previewcard">
             <span class="oppname">Your opportunity title</span>
-            <span class="detailorg"><?php echo e(current_ngo_name()); ?></span>
+            <span class="detailorg"><?php echo e(current_ngo_name($id)); ?></span>
             <span class="oppmeta">Location · Commitment</span>
-            <p class="bodytext">Your description will appear here.</p>
+            <p class="bodytext"><?php echo e($message); ?></p>
         </div>
     </aside>
-    <?php
+<?php
 }
