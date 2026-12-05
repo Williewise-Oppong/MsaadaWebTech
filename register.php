@@ -21,7 +21,7 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
             $stmt->bind_param("ssi",$email,$hashed_password,$role);
             $stmt->execute();
             
-            $user_id = $conn->inset_id;
+            $user_id = $conn->insert_id;
             
             $stmt = $conn->prepare("INSERT INTO volunteer_profiles(user_id,first_name,last_name) VALUES (?,?,?)");
             $stmt->bind_param("iss",$user_id,$first_name,$last_name);
@@ -45,7 +45,7 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Msaada</title>
-    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
     <h1>SIGN UP</h1>
@@ -64,6 +64,7 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
     <input type="text" name="last_name"><br>
     <input type="submit" value="Signup">
     </form>
+    <a href="index.php">Already have an account? Login</a>
 
 </body>
 </html>

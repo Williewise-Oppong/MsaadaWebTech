@@ -1,4 +1,5 @@
 <?php
+session_start();
 require_once 'database.php';
 if($_SERVER["REQUEST_METHOD"] == "POST"){
     $email = $_POST["email"];
@@ -12,10 +13,20 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
 
     if($user != null){
         if(password_verify($password,$user["password"])){
-            header("Location: volunteer_dashboard.php");
-            exit();
+            if($user["role"] == 0){
+                $_SESSION['user_id'] = $user['user_id'];
+                header("Location: volunteer_dashboard.php");
+                exit();
+            }
+            else if($user["role"] == 1){
+                header("Location: NGO_dashboard.php");
+                exit();
+            }
         }
-        echo"Invalid email or password";
+        echo "Invalid email or password";
+    }
+    else{
+        echo "Invalid email or password";
     }
 }
 
@@ -28,7 +39,7 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Msaada</title>
-    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
     <h1>LOGIN</h1>
