@@ -18,4 +18,4 @@ if (isset($_POST['decision'])) {
     $note = 'You ' . $_POST['decision'] . ' ' . $applicant['name'] . '.';
 }
 
-render_opportunity_page($opportunity, $applicant_id, $note);
+formopportunity_page($opportunity, $applicant_id, $note);

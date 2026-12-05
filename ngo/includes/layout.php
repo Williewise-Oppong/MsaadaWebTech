@@ -4,7 +4,7 @@
 
 // The top bar. $current_page decides which menu link gets the green underline.
 // Use 'opportunities' or 'post'.
-function formheader($current_page)
+function formheader($current_page, $id)
 {
     $links = [
         'opportunities' => ['Opportunities', 'index.php'],
@@ -24,7 +24,7 @@ function formheader($current_page)
         <div class="account">
             <?php echo icon('person'); ?>
             <span class="accountdivider"></span>
-            <span><?php echo e(current_ngo_name()); ?></span>
+            <span><?php echo e(current_ngo_name($id)); ?></span>
         </div>
     </header>
     <?php
@@ -45,7 +45,7 @@ function formfooter()
 
 // Opens the HTML page. Call this first on every page.
 // $width is 'wide' (1100px) or 'narrow' (760px).
-function formpage_start($title, $current_page, $width = 'wide')
+function formpage_start($title, $current_page, $id, $width = 'wide')
 {
     ?>
 <!doctype html>
@@ -61,7 +61,7 @@ function formpage_start($title, $current_page, $width = 'wide')
 </head>
 <body>
 <div class="page">
-    <?php formheader($current_page); ?>
+    <?php formheader($current_page, $id); ?>
     <main class="pagemain <?php echo e($width); ?>">
     <?php
 }
