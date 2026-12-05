@@ -7,7 +7,7 @@
 function formopportunities_page($id, $keywords = '', $place = '')
 {
     // BACKEND: filter get_opportunities() by $keywords and $place.
-    $opportunities = get_opportunities($id);
+    $opportunities = get_opportunitiessearch($id, $keywords, $place);
 
     formpage_start('Your opportunities', 'opportunities', $id, 'narrow');
     search_bar($keywords, $place);

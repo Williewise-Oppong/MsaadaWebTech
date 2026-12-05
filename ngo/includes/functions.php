@@ -98,6 +98,65 @@ function get_opportunities($id)// add database
     }
     return $opportunity;
 }
+function get_opportunitiesplace($id,$place) // add database
+{
+    global $conn;
+
+    $statement = $conn->prepare("SELECT * FROM Opportunities WHERE ngo_id=? and location Like ?");
+    $search= '%'.$place.'%';
+    $statement->bind_param("is", $id, $search);   // "s" means the value is an string
+    $statement->execute(); //execute sql
+    $result = $statement->get_result();
+    $opportunity = [];
+    while ($row = $result->fetch_assoc()) {
+        $opportunity[] = $row;
+    }
+    return $opportunity;
+}
+function get_opportunitieskeyword($id, $keyword) // add database
+{
+    global $conn;
+
+    $statement = $conn->prepare("SELECT o.* FROM Opportunities o inner join opportunities_dets d on d.id=o.id WHERE ngo_id=? and (o.title Like ? or o.description like ? or d.needs like ?)");
+    $search = '%' . $keyword . '%';
+    $statement->bind_param("isss", $id, $search, $search, $search);   // "s" means the value is an string
+    $statement->execute(); //execute sql
+    $result = $statement->get_result();
+    $opportunity = [];
+    while ($row = $result->fetch_assoc()) {
+        $opportunity[] = $row;
+    }
+    return $opportunity;
+}
+function get_opportunitiessearch($id, $keyword="",$place="", ){
+    $keyword= trim($keyword);
+    $place=trim($place);
+    if ($keyword=='' and $place!=""){
+        return get_opportunitiesplace($id, $place);
+    }
+    if ($keyword != '' and $place == "") {
+        return get_opportunitieskeyword($id, $keyword);
+    }
+    if ($keyword == '' and $place == "") {
+        return get_opportunities($id);
+    }
+    if ($keyword != '' and $place != "") {
+        global $conn;
+
+        $statement = $conn->prepare("SELECT o.* FROM Opportunities o, inner join opportunities_dets d on d.id=o.id WHERE o.ngo_id=? and (o.title Like ? or o.description like ? or d.needs like ? or d.duties) and location like ?");
+        $searchk = '%' . $keyword . '%';
+        $searchp= '%' . $place . '%';
+        $statement->bind_param("sss", $searchk, $searchk,$searchk, $searchp);   // "s" means the value is an string
+        $statement->execute(); //execute sql
+        $result = $statement->get_result();
+        $opportunity = [];
+        while ($row = $result->fetch_assoc()) {
+            $opportunity[] = $row;
+        }
+        return $opportunity;
+    }
+    
+}
 
 // BACKEND: one opportunity with its full details, or null if it does not exist.
 // Joins Opportunities with opportunities_dets. Only returns opportunities
