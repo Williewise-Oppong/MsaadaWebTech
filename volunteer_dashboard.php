@@ -13,8 +13,6 @@ $stmt -> execute();
 $result = $stmt->get_result();
 $volunteer = $result->fetch_assoc();
 
-echo "Welcome " . $volunteer["first_name"] . " " . $volunteer["last_name"];
-
 $stmt = $conn->query("SELECT * FROM opportunities WHERE deadline >= CURDATE()");
 $opportunities = $stmt->fetch_all(MYSQLI_ASSOC);
 
@@ -32,8 +30,22 @@ $applications = $stmt->fetch_all(MYSQLI_ASSOC);
         <link rel="stylesheet" href="css/style.css">
     </head>
     <body>
-        <?php foreach($opportunities as $opp): ?>
-            <!-- HTML using $opp['title'] etc -->
-        <?php endforeach; ?>
+        <h1>Welcome,<?php echo $volunteer['first_name']. ' ' . $volunteer['last_name']; ?></h1>
+
+        <h2>Open Opportunities</h2>
+        <?php if(count($opportunities) == 0): ?>
+            <p>No Opportunities found.</p>
+        <?php else: ?>
+            <?php foreach($opportunities as $opp): ?>
+                <div>
+                    <h3><?php echo $opp['title']; ?></h3>
+                    <p><?php echo $opp['description']; ?></p>
+                    <p>Location: <?php echo $opp['location']; ?></p>
+                    <p>Deadline: <?php echo $opp['deadline'] ?></p>
+                    <a href="applications.php?opportunity_id=<?php echo $opp['opportunity_id']; ?>">Apply</a>
+                </div>
+                <hr>
+            <?php endforeach; ?>
+        <?php endif; ?>
     </body>
 </html>
