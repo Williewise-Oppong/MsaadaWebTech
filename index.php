@@ -1,18 +1,19 @@
 <?php
 session_start();
 require_once 'database.php';
+
 if($_SERVER["REQUEST_METHOD"] == "POST"){
     $email = $_POST["email"];
     $password = $_POST["password"];
-    
+
     $stmt = $conn->prepare("SELECT * FROM users WHERE email = ?");
-    $stmt->bind_param("s",$email);
+    $stmt->bind_param("s", $email);
     $stmt->execute();
     $result = $stmt->get_result();
     $user = $result->fetch_assoc();
 
     if($user != null){
-        if(password_verify($password,$user["password"])){
+        if(password_verify($password, $user["password"])){
             if($user["role"] == 0){
                 $_SESSION['user_id'] = $user['user_id'];
                 header("Location: volunteer_dashboard.php");
@@ -23,33 +24,72 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
                 exit();
             }
         }
-        echo "Invalid email or password";
+        $error = "Invalid email or password.";
     }
     else{
-        echo "Invalid email or password";
+        $error = "Invalid email or password.";
     }
 }
-
-
 ?>
 
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Msaada</title>
-    <link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-    <h1>LOGIN</h1>
-    <form method="post">
-    <label>Email: </label>
-    <input type="text" name="email"><br>
-    <label>Password: </label>
-    <input type="password" name="password"><br>
-    <input type="submit" value="Login">
-    </form>
-    <a href="register.php">Don't have an account? Sign up</a>
-</body>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Log in – Msaada</title>
+        <link rel="stylesheet" href="css/style.css">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@600&family=Nunito:wght@400;500;700&display=swap" rel="stylesheet">
+        <style>
+            /* Centre the form on the page */
+            .pagemain { display: flex; justify-content: center; }
+            .formbox  { max-width: 440px; width: 100%; }
+        </style>
+    </head>
+    <body>
+        <div class="page">
+
+            <header class="header">
+                <a class="logo" href="index.php">Msaada</a>
+            </header>
+
+            <main class="pagemain">
+                <div class="formbox">
+
+                    <div class="pagehead">
+                        <h1 class="pagetitle">Log in</h1>
+                    </div>
+
+                    <?php if(isset($error)): ?>
+                        <p style="color: red; margin-bottom: 1rem;"><?php echo $error; ?></p>
+                    <?php endif; ?>
+
+                    <form method="POST">
+                        <div class="formgroup">
+                            <label class="formlabel" for="email">Email</label>
+                            <input class="formfield" type="email" id="email" name="email" required>
+                        </div>
+                        <div class="formgroup">
+                            <label class="formlabel" for="password">Password</label>
+                            <input class="formfield" type="password" id="password" name="password" required>
+                        </div>
+                        <div class="formbuttons">
+                            <button class="btn" type="submit">Log in</button>
+                        </div>
+                    </form>
+
+                    <p style="margin-top: 1.5rem; color: #595959;">
+                        No account yet? <a href="register.php">Sign up</a>
+                    </p>
+
+                </div>
+            </main>
+
+            <footer class="footer">
+                <span>Msaada &copy; 2025</span>
+            </footer>
+
+        </div>
+    </body>
 </html>

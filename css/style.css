@@ -1,176 +1,649 @@
-/* Msaada — Volunteer-side styles
-   Platform for connecting volunteers with NGOs */
+/* ==========================================================================
+   Msaada - style.css
+   Light green + white, modelled on Indeed's layout.
+   Class names are flat and lowercase (searchbar, oppcard, navlink ...).
+   No ids and no inline styles are used for styling.
 
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+   CONTENTS
+    1. Variables (colours, fonts, spacing)
+    2. Reset and base
+    3. Page layout
+    4. Buttons
+    5. Header
+    6. Footer
+    7. Headings and text
+    8. Search bar
+    9. Opportunity cards
+   10. Opportunity details
+   11. Applicants (list + details)
+   12. Forms
+   13. Small screens
+   ========================================================================== */
 
-/* ── Tokens ──────────────────────────────── */
+
+/* ==========================================================================
+   1. VARIABLES
+   Change a colour or size here and it changes everywhere.
+   ========================================================================== */
 :root {
-  --bg:        #163028;
-  --card:      #FEFDF8;
-  --accent:    #F4A016;
-  --accent-dk: #D4880A;
-  --text:      #1A2520;
-  --muted:     #6B7B75;
-  --border:    #DDE5E2;
-  --input-bg:  #F7FAF9;
-  --error:     #C0392B;
-  --radius:    10px;
-  --font:      'Plus Jakarta Sans', system-ui, sans-serif;
+    /* Colours */
+    --green:       #2a9d5c;   /* logo, underline, outlines */
+    --green-dark:  #1c8449;   /* buttons (white text passes contrast) */
+    --green-hover: #17703e;   /* button on hover */
+    --green-text:  #1c7a45;   /* links */
+    --green-bold:  #14663a;   /* "New" and "Accepted" words */
+    --green-tint:  #f1faf5;   /* very light green background */
+    --text:        #2d2d2d;   /* main text */
+    --muted:       #595959;   /* grey secondary text */
+    --line:        #e4e2e0;   /* thin borders */
+    --line-dark:   #767676;   /* borders on hover and form fields */
+    --band:        #f3f2f1;   /* grey strips between sections */
+    --white:       #ffffff;
+
+    /* Fonts */
+    --font-body:    'Nunito', 'Helvetica Neue', Arial, sans-serif;
+    --font-heading: 'EB Garamond', Garamond, 'Times New Roman', serif;
+
+    /* Spacing and shape */
+    --page-pad: 24px;         /* space at the left and right of the page */
+    --radius:   14px;         /* rounded corners on cards */
+    --radius-s: 8px;          /* rounded corners on form fields */
 }
 
-/* ── Reset ───────────────────────────────── */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-/* ── Base ────────────────────────────────── */
+/* ==========================================================================
+   2. RESET AND BASE
+   ========================================================================== */
+* {
+    box-sizing: border-box;
+}
+
 body {
-  font-family: var(--font);
-  background-color: var(--bg);
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem 1rem;
-  color: var(--text);
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 16px;
+    color: var(--text);
+    background: var(--white);
 }
 
-/* ── Auth Card ───────────────────────────── */
-.auth-card {
-  background: var(--card);
-  border-radius: 16px;
-  padding: 3rem 2.5rem;
-  width: 100%;
-  max-width: 420px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, .35);
+a {
+    color: var(--green-text);
 }
 
-/* ── Brand ───────────────────────────────── */
-.brand {
-  margin-bottom: 2rem;
-  text-align: center;
+/* A clear green ring when you tab through links and buttons with the keyboard */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid var(--green);
+    outline-offset: 2px;
 }
 
-.brand-name {
-  font-size: 1.75rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--text);
+
+/* ==========================================================================
+   3. PAGE LAYOUT
+   .page    = the whole screen (header, main, footer stacked)
+   .pagemain = the centred content column
+   ========================================================================== */
+.page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
 }
 
-.brand-name span {
-  color: var(--accent);
+.pagemain {
+    flex: 1;
+    width: 100%;
+    margin: 0 auto;
+    padding: 40px var(--page-pad) 56px;
 }
 
-.brand-tagline {
-  font-size: 0.8125rem;
-  color: var(--muted);
-  margin-top: 0.25rem;
+.wide   { max-width: 1100px; }
+.narrow { max-width: 880px; }
+
+
+/* ==========================================================================
+   4. BUTTONS
+   .btn         = solid green button
+   .btn.btnoutline = white button with a green outline
+   ========================================================================== */
+.btn {
+    display: inline-block;
+    padding: 14px 28px;
+    border: 2px solid var(--green-dark);
+    border-radius: 12px;
+    background: var(--green-dark);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
 }
 
-/* ── Page heading ────────────────────────── */
-h1 {
-  font-size: 1.375rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  margin-bottom: 1.5rem;
-  color: var(--text);
+.btn:hover {
+    background: var(--green-hover);
+    border-color: var(--green-hover);
 }
 
-/* ── Form ────────────────────────────────── */
-form {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+.btnoutline {
+    background: var(--white);
+    color: var(--green-text);
 }
 
-.field {
-  display: flex;
-  flex-direction: column;
+.btnoutline:hover {
+    background: var(--green-tint);
+    border-color: var(--green-dark);
 }
 
-label {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--text);
-  margin-bottom: 0.375rem;
+
+/* ==========================================================================
+   5. HEADER
+   Logo on the left, menu next to it, account name on the right.
+   The active menu link gets a green underline.
+   ========================================================================== */
+.header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 24px;
+    min-height: 80px;
+    padding: 16px var(--page-pad) 0;
+    border-bottom: 1px solid var(--line);
 }
 
-input[type="text"],
-input[type="password"],
-input[type="email"],
-select {
-  width: 100%;
-  padding: 0.65rem 0.875rem;
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--input-bg);
-  font-family: var(--font);
-  font-size: 0.9375rem;
-  color: var(--text);
-  transition: border-color 0.15s, box-shadow 0.15s;
-  appearance: none;
-  -webkit-appearance: none;
+.logo {
+    display: flex;
+    align-items: center;
+    color: var(--green);
+    font-size: 28px;
+    font-weight: 500;
+    letter-spacing: -0.5px;
+    text-decoration: none;
 }
 
-input:focus,
-select:focus {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(244, 160, 22, .18);
+.mainnav {
+    display: flex;
+    flex: 1;
+    gap: 24px;
 }
 
-/* Custom dropdown arrow */
-select {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236B7B75' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.875rem center;
-  padding-right: 2.25rem;
-  cursor: pointer;
+.navlink {
+    display: flex;
+    align-items: center;
+    border-top: 3px solid transparent;      /* keeps the text centred */
+    border-bottom: 3px solid transparent;
+    color: var(--text);
+    text-decoration: none;
 }
 
-/* ── Submit button ───────────────────────── */
-input[type="submit"] {
-  width: 100%;
-  padding: 0.75rem;
-  background: var(--accent);
-  color: #fff;
-  font-family: var(--font);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  border: none;
-  border-radius: var(--radius);
-  cursor: pointer;
-  transition: background 0.15s;
-  margin-top: 0.5rem;
+.navactive {
+    border-bottom-color: var(--green);
 }
 
-input[type="submit"]:hover  { background: var(--accent-dk); }
-input[type="submit"]:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+.account {
+    display: flex;
+    align-items: center;
+    gap: 20px;
 }
 
-/* ── Footer link ─────────────────────────── */
-.auth-footer {
-  text-align: center;
-  margin-top: 1.25rem;
-  font-size: 0.8125rem;
-  color: var(--muted);
+.accountdivider {
+    width: 1px;
+    height: 32px;
+    background: var(--line);
 }
 
-.auth-footer a {
-  color: var(--accent-dk);
-  font-weight: 500;
-  text-decoration: none;
+
+/* ==========================================================================
+   6. FOOTER
+   ========================================================================== */
+.footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    padding: 16px var(--page-pad);
+    color: var(--muted);
+    font-size: 15px;
 }
 
-.auth-footer a:hover { text-decoration: underline; }
 
-/* ── Error / notice ──────────────────────── */
-.notice {
-  font-size: 0.8125rem;
-  padding: 0.625rem 0.875rem;
-  border-radius: var(--radius);
-  background: #fff0ee;
-  color: var(--error);
-  border-left: 3px solid var(--error);
+/* ==========================================================================
+   7. HEADINGS AND TEXT
+   ========================================================================== */
+.pagehead {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.pagetitle {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 36px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.bodytext {
+    margin: 0 0 18px;
+    max-width: 70ch;
+    line-height: 1.6;
+}
+
+.icon {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    fill: currentColor;      /* the icon takes the text colour */
+}
+
+
+/* ==========================================================================
+   8. SEARCH BAR
+   The pill at the top of the opportunities page.
+   ========================================================================== */
+.searchbar {
+    display: flex;
+    align-items: center;
+    max-width: 880px;
+    margin: 0 auto 36px;
+    padding: 6px;
+    border: 1px solid var(--text);
+    border-radius: 40px;
+    background: var(--white);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.searchfield {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    min-height: 52px;
+    padding: 0 24px;
+}
+
+/* A thin line between the two fields */
+.searchfield + .searchfield {
+    border-left: 1px solid var(--line);
+}
+
+.searchinput {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font-family: var(--font-body);
+    font-size: 17px;
+    color: var(--text);
+}
+
+.searchbar .btn {
+    font-size: 17px;
+}
+
+
+/* ==========================================================================
+   9. OPPORTUNITY CARDS
+   One card per opportunity on the opportunities page.
+   ========================================================================== */
+.oppcard {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 22px 24px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--white);
+    color: var(--text);
+    text-decoration: none;
+}
+
+.oppcard:hover {
+    border-color: var(--line-dark);
+}
+
+.oppcard + .oppcard {
+    margin-top: 14px;
+}
+
+.oppname {
+    display: block;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.oppmeta {
+    display: block;
+    margin: 5px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.oppcount {
+    font-weight: 700;
+    text-align: right;
+    white-space: nowrap;
+}
+
+/* "5 new" under the applicant count: plain green bold text */
+.oppnew {
+    display: block;
+    margin-top: 5px;
+    color: var(--green-bold);
+    font-size: 14px;
+}
+
+
+/* The list sits in a slightly narrower column than the search bar */
+.listcolumn {
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+
+/* ==========================================================================
+   10. OPPORTUNITY DETAILS
+   The top of opportunity.php: title, grey bands, icon rows, description.
+   ========================================================================== */
+.backlink {
+    display: inline-block;
+    margin-bottom: 18px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.detailhead {
+    padding-bottom: 24px;
+}
+
+.detailtitle {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 40px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.detailorg {
+    display: block;
+    margin-top: 10px;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+/* The grey strip between sections. It runs edge to edge of the page. */
+.band {
+    height: 12px;
+    margin: 0 calc(var(--page-pad) * -1);
+    background: var(--band);
+}
+
+.section {
+    padding: 24px 0;
+}
+
+.sectiontitle {
+    margin: 0 0 14px;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.subtitle {
+    margin: 0 0 6px;
+    font-size: 17px;
+}
+
+.bullets {
+    margin: 0 0 18px;
+    padding-left: 22px;
+    line-height: 1.7;
+}
+
+/* A row with an icon on the left and a label + value on the right */
+.inforow {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-top: 14px;
+}
+
+.inforow .icon {
+    margin-top: 2px;
+}
+
+.infolabel {
+    display: block;
+    font-weight: 700;
+}
+
+
+/* ==========================================================================
+   11. APPLICANTS
+   Left: a list of small cards. Right: the details of the chosen person.
+   ========================================================================== */
+.applicants {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 24px;
+}
+
+.applicantlist {
+    flex: 0 0 380px;
+    max-width: 100%;
+}
+
+.applicantcard {
+    display: block;
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--white);
+    color: var(--text);
+    text-decoration: none;
+}
+
+.applicantcard + .applicantcard {
+    margin-top: 12px;
+}
+
+.applicantcard:hover {
+    border-color: var(--line-dark);
+}
+
+/* The chosen applicant gets a thin green border. Padding shrinks by 1px
+   so the card does not grow when the border gets thicker. */
+.applicantselected,
+.applicantselected:hover {
+    padding: 17px 19px;
+    border: 2px solid var(--green);
+}
+
+.applicantname {
+    display: block;
+    font-size: 17px;
+    font-weight: 500;        /* light, not bold */
+}
+
+.applicantmeta {
+    display: block;
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* The plain word after "Applied 2 days ago": New, Accepted, Rejected */
+.statustext {
+    color: var(--green-bold);
+    font-weight: 700;
+}
+
+.statusmuted {
+    color: var(--muted);
+}
+
+/* The right-hand details panel */
+.applicantpane {
+    flex: 1 1 480px;
+    min-width: 0;
+    padding: 0 28px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.applicantpane .band {
+    margin: 0 -28px;         /* bands reach the edges of the panel */
+}
+
+.panename {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 500;
+    line-height: 1.25;
+}
+
+.panebuttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+/* The one-line message under the buttons, e.g. "You accepted Esi Owusu." */
+.panenote {
+    min-height: 22px;
+    margin: 14px 0 0;
+    color: var(--muted);
+}
+
+
+/* ==========================================================================
+   12. FORMS
+   The "Post an opportunity" page: form on the left, preview on the right.
+   ========================================================================== */
+.formlayout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 24px;
+}
+
+.formbox {
+    flex: 1 1 560px;
+    min-width: 0;
+    padding: 32px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+
+.formsection {
+    margin: 0 0 20px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+    font-size: 18px;
+}
+
+.formrow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.formrow .formgroup {
+    flex: 1 1 200px;
+}
+
+.formgroup {
+    margin-bottom: 16px;
+}
+
+.formlabel {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.formfield {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid var(--line-dark);
+    border-radius: var(--radius-s);
+    background-color: var(--white);
+    font-family: var(--font-body);
+    font-size: 16px;
+    color: var(--text);
+}
+
+/* Dropdowns: hide the browser arrow and draw our own */
+.formselect {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 40px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' fill='none' stroke='%232d2d2d' stroke-width='2' stroke-linecap='round'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+}
+
+.formbuttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.previewcol {
+    flex: 0 1 320px;
+    min-width: 260px;
+}
+
+.previewlabel {
+    margin: 0 0 8px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.previewcard {
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+
+/* ==========================================================================
+   13. SMALL SCREENS
+   On phones the header stacks and the applicant list sits above the details.
+   ========================================================================== */
+@media (max-width: 800px) {
+    .applicantlist {
+        flex-basis: 100%;
+    }
+
+    .searchbar {
+        flex-direction: column;
+        align-items: stretch;
+        border-radius: 20px;
+    }
+
+    .searchfield + .searchfield {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+    }
+
+    .detailtitle {
+        font-size: 32px;
+    }
+
+    .formbox {
+        padding: 20px;
+    }
 }
