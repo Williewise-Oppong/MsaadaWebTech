@@ -19,7 +19,7 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
             $_SESSION['role']    = (int)$user['role'];
 
             if($_SESSION['role'] === 1){
-                header("Location: NGO_dashboard.php");
+                header("Location: ngo/index.php");
                 exit();
             } else {
                 header("Location: volunteer_dashboard.php");
@@ -82,7 +82,8 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
                     </form>
 
                     <p style="margin-top: 1.5rem; color: #595959;">
-                        No account yet? <a href="register.php">Sign up</a>
+                        No account yet? <a href="register.php">Sign up as a volunteer</a><br>
+                        Running an NGO? <a href="ngo/signup.php">Sign up as an NGO</a>
                     </p>
 
                 </div>

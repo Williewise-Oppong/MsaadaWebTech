@@ -1,19 +1,20 @@
 <?php 
 session_start();
 require_once 'database.php';
-if(!isset($_SESSION['user_id'])){
+// Volunteers only (role 0). NGOs (role 1) have their own pages in ngo/.
+if(!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? null) !== 0){
     header("Location: index.php");
     exit();
 }
 $user_id = $_SESSION['user_id'];
 
-$stmt = $conn->prepare("SELECT * FROM volunteer_profiles WHERE user_id = ?");
+$stmt = $conn->prepare("SELECT * FROM volunteer_profiles WHERE id = ?");
 $stmt->bind_param("i", $user_id);
 $stmt->execute();
 $result = $stmt->get_result();
 $volunteer = $result->fetch_assoc();
 
-$stmt = $conn->query("SELECT * FROM opportunities WHERE deadline >= CURDATE()");
+$stmt = $conn->query("SELECT * FROM opportunities WHERE status = 'open' AND deadline >= CURDATE()");
 $opportunities = $stmt->fetch_all(MYSQLI_ASSOC);
 
 $stmt = $conn->query("SELECT * FROM applications WHERE volunteer_id = " . $user_id);
@@ -63,7 +64,7 @@ $applications = $stmt->fetch_all(MYSQLI_ASSOC);
                                     <span class="oppmeta"><?php echo $opp['location']; ?> &nbsp;&middot;&nbsp; Deadline: <?php echo $opp['deadline']; ?></span>
                                 </div>
                                 <div>
-                                    <a class="btn" href="applications.php?opportunity_id=<?php echo $opp['opportunity_id']; ?>">Apply</a>
+                                    <a class="btn" href="applications.php?opportunity_id=<?php echo $opp['id']; ?>">Apply</a>
                                 </div>
                             </div>
                         <?php endforeach; ?>

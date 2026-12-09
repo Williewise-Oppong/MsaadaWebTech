@@ -4,9 +4,10 @@ require_once 'database.php';
 if($_SERVER["REQUEST_METHOD"] == "POST"){
     $email      = $_POST["email"];
     $password   = $_POST["password"];
-    $role       = (int)$_POST["role"];
+    $role       = 0;   // this page only ever creates volunteers (NGOs sign up at ngo/signup.php)
     $first_name = $_POST["first_name"];
     $last_name  = $_POST["last_name"];
+    $phone      = trim($_POST["phone"] ?? "");
 
     $stmt = $conn->prepare("SELECT email FROM users WHERE email = ?");
     $stmt->bind_param("s", $email);
@@ -15,25 +16,19 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
     $user = $result->fetch_assoc();
 
     if($user == null){
-        if($role === 0){
-            $hashed_password = password_hash($password, PASSWORD_DEFAULT);
-            $stmt = $conn->prepare("INSERT INTO users(email, password, role) VALUES (?, ?, ?)");
-            $stmt->bind_param("ssi", $email, $hashed_password, $role);
-            $stmt->execute();
+        $hashed_password = password_hash($password, PASSWORD_DEFAULT);
+        $stmt = $conn->prepare("INSERT INTO users(email, password, role) VALUES (?, ?, ?)");
+        $stmt->bind_param("ssi", $email, $hashed_password, $role);
+        $stmt->execute();
 
-            $user_id = $conn->insert_id;
+        $user_id = $conn->insert_id;
 
-            $stmt = $conn->prepare("INSERT INTO volunteer_profiles(user_id, first_name, last_name) VALUES (?, ?, ?)");
-            $stmt->bind_param("iss", $user_id, $first_name, $last_name);
-            $stmt->execute();
+        $stmt = $conn->prepare("INSERT INTO volunteer_profiles(id, first_name, last_name, email, phone) VALUES (?, ?, ?, ?, ?)");
+        $stmt->bind_param("issss", $user_id, $first_name, $last_name, $email, $phone);
+        $stmt->execute();
 
-            header("Location: index.php");
-            exit();
-        }
-        if($role === 1){
-            header("Location: NGO_dashboard.php");
-            exit();
-        }
+        header("Location: index.php");
+        exit();
     }
     else{
         $error = "An account with that email already exists.";
@@ -46,13 +41,15 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Sign up – Msaada</title>
+        <title>Volunteer sign up – Msaada</title>
         <link rel="stylesheet" href="css/style.css">
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@600&family=Nunito:wght@400;500;700&display=swap" rel="stylesheet">
         <style>
             .pagemain { display: flex; justify-content: center; }
             .formbox  { max-width: 440px; width: 100%; }
+            /* Let first and last name sit side by side inside the narrower box */
+            .formrow .formgroup { flex-basis: 150px; }
         </style>
     </head>
     <body>
@@ -66,7 +63,7 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
                 <div class="formbox">
 
                     <div class="pagehead">
-                        <h1 class="pagetitle">Create an account</h1>
+                        <h1 class="pagetitle">Sign up as a volunteer</h1>
                     </div>
 
                     <?php if(isset($error)): ?>
@@ -89,15 +86,12 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
                             <input class="formfield" type="email" id="email" name="email" required>
                         </div>
                         <div class="formgroup">
-                            <label class="formlabel" for="password">Password</label>
-                            <input class="formfield" type="password" id="password" name="password" required>
+                            <label class="formlabel" for="phone">Phone number</label>
+                            <input class="formfield" type="tel" id="phone" name="phone" maxlength="15" placeholder="+233241234567" required>
                         </div>
                         <div class="formgroup">
-                            <label class="formlabel" for="role">I am signing up as</label>
-                            <select class="formfield formselect" id="role" name="role">
-                                <option value="0">A volunteer</option>
-                                <option value="1">An NGO</option>
-                            </select>
+                            <label class="formlabel" for="password">Password</label>
+                            <input class="formfield" type="password" id="password" name="password" required>
                         </div>
                         <div class="formbuttons">
                             <button class="btn" type="submit">Create account</button>
@@ -105,7 +99,8 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
                     </form>
 
                     <p style="margin-top: 1.5rem; color: #595959;">
-                        Already have an account? <a href="index.php">Log in</a>
+                        Already have an account? <a href="index.php">Log in</a><br>
+                        Running an NGO? <a href="ngo/signup.php">Sign up as an NGO</a>
                     </p>
 
                 </div>

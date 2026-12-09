@@ -181,7 +181,7 @@ function get_opportunity($id)
 // status is one of: new, seen, accepted, rejected
 function get_applicants($opportunity_id) // add database
 {   global $conn;
-    $statement = $conn->prepare("SELECT a.application_id, a.message, a.status, a.experience, a.phone, p.first_name, p.last_name, p.email, p.bio, s.skill  FROM applications a inner join volunteer_profiles p on  a.volunteer_id= p.id inner join volunteer_skills s on s.volunteer_id= p.user_id WHERE application_id = ?");
+    $statement = $conn->prepare("SELECT a.application_id, a.message, a.status, a.experience, a.phone, p.first_name, p.last_name, p.email, p.bio, s.skill  FROM applications a inner join volunteer_profiles p on  a.volunteer_id= p.id inner join volunteer_skills s on s.user_id= p.id WHERE application_id = ?");
     $statement->bind_param("i", $id);   // "s" means the value is an string
     $statement->execute(); //execute sql
     $result = $statement->get_result();

@@ -2,7 +2,8 @@
 session_start();
 require_once 'database.php';
 
-if(!isset($_SESSION['user_id'])){
+// Volunteers only (role 0). NGOs (role 1) have their own pages in ngo/.
+if(!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? null) !== 0){
     header("Location: index.php");
     exit();
 }
@@ -10,7 +11,7 @@ if(!isset($_SESSION['user_id'])){
 $user_id = $_SESSION['user_id'];
 
 // Fetch volunteer name for navbar
-$stmt = $conn->prepare("SELECT * FROM volunteer_profiles WHERE user_id = ?");
+$stmt = $conn->prepare("SELECT * FROM volunteer_profiles WHERE id = ?");
 $stmt->bind_param("i", $user_id);
 $stmt->execute();
 $volunteer = $stmt->get_result()->fetch_assoc();
@@ -18,6 +19,16 @@ $volunteer = $stmt->get_result()->fetch_assoc();
 // POST: submit the application
 if($_SERVER["REQUEST_METHOD"] == "POST"){
     $opportunity_id = (int)$_POST['opportunity_id'];
+    $message        = trim($_POST['message'] ?? '');
+    $experience     = trim($_POST['experience'] ?? '');
+    $availability   = trim($_POST['availability'] ?? '');
+    $phone          = trim($_POST['phone'] ?? '');
+
+    // The form already marks these as required; check again in case the form was skipped
+    if($experience === '' || $availability === '' || $phone === ''){
+        header("Location: applications.php?opportunity_id=" . $opportunity_id);
+        exit();
+    }
 
     $stmt = $conn->prepare("SELECT application_id FROM applications WHERE volunteer_id = ? AND opportunity_id = ?");
     $stmt->bind_param("ii", $user_id, $opportunity_id);
@@ -25,9 +36,24 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
     $existing = $stmt->get_result()->fetch_assoc();
 
     if($existing == null){
-        $stmt = $conn->prepare("INSERT INTO applications(volunteer_id, opportunity_id, status) VALUES (?, ?, 'pending')");
-        $stmt->bind_param("ii", $user_id, $opportunity_id);
-        $stmt->execute();
+        // Save the application and update the NGO's counters together:
+        // both succeed or neither does (the same pattern as ngo/includes/functions.php)
+        $conn->begin_transaction();
+        try {
+            $stmt = $conn->prepare("INSERT INTO applications(volunteer_id, opportunity_id, message, status, experience, phone, availability) VALUES (?, ?, ?, 'pending', ?, ?, ?)");
+            $stmt->bind_param("iissss", $user_id, $opportunity_id, $message, $experience, $phone, $availability);
+            $stmt->execute();
+
+            // The NGO's opportunity list shows these two counters straight from the opportunities table
+            $stmt = $conn->prepare("UPDATE opportunities SET applicants = applicants + 1, `new` = `new` + 1 WHERE id = ?");
+            $stmt->bind_param("i", $opportunity_id);
+            $stmt->execute();
+
+            $conn->commit();
+        } catch (Throwable $error) {
+            $conn->rollback();
+            throw $error;
+        }
     }
 
     header("Location: volunteer_dashboard.php");
@@ -40,7 +66,7 @@ if(!isset($_GET['opportunity_id'])){
     $stmt = $conn->prepare("
         SELECT a.*, o.title, o.location, o.deadline
         FROM applications a
-        JOIN opportunities o ON a.opportunity_id = o.opportunity_id
+        JOIN opportunities o ON a.opportunity_id = o.id
         WHERE a.volunteer_id = ?
     ");
     $stmt->bind_param("i", $user_id);
@@ -104,7 +130,7 @@ if(!isset($_GET['opportunity_id'])){
 // GET: opportunity_id IS set -> show the apply form
 $opportunity_id = (int)$_GET['opportunity_id'];
 
-$stmt = $conn->prepare("SELECT * FROM opportunities WHERE opportunity_id = ?");
+$stmt = $conn->prepare("SELECT * FROM opportunities WHERE id = ? AND status = 'open'");
 $stmt->bind_param("i", $opportunity_id);
 $stmt->execute();
 $opp = $stmt->get_result()->fetch_assoc();
@@ -168,9 +194,25 @@ $already_applied = $stmt->get_result()->fetch_assoc();
                         <a class="btn btnoutline" href="volunteer_dashboard.php">Back to Dashboard</a>
                     <?php else: ?>
                         <h2 class="sectiontitle">Apply</h2>
-                        <p class="bodytext">Ready to volunteer? Click below to submit your application. Your profile details will be shared with the NGO.</p>
+                        <p class="bodytext">Tell the NGO a little about yourself. They will see your answers along with your name and email.</p>
                         <form method="POST">
-                            <input type="hidden" name="opportunity_id" value="<?php echo $opp['opportunity_id']; ?>">
+                            <input type="hidden" name="opportunity_id" value="<?php echo $opp['id']; ?>">
+                            <div class="formgroup">
+                                <label class="formlabel" for="message">Why do you want to volunteer? (optional)</label>
+                                <textarea class="formfield" id="message" name="message" rows="3"></textarea>
+                            </div>
+                            <div class="formgroup">
+                                <label class="formlabel" for="experience">Relevant experience</label>
+                                <textarea class="formfield" id="experience" name="experience" rows="3" required></textarea>
+                            </div>
+                            <div class="formgroup">
+                                <label class="formlabel" for="availability">Availability</label>
+                                <input class="formfield" type="text" id="availability" name="availability" placeholder="e.g. Saturdays, 9am to 12pm" required>
+                            </div>
+                            <div class="formgroup">
+                                <label class="formlabel" for="phone">Phone number</label>
+                                <input class="formfield" type="tel" id="phone" name="phone" maxlength="15" value="<?php echo htmlspecialchars($volunteer['phone'] ?? ''); ?>" required>
+                            </div>
                             <div class="formbuttons">
                                 <button class="btn" type="submit">Submit Application</button>
                                 <a class="btn btnoutline" href="volunteer_dashboard.php">Cancel</a>
