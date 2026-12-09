@@ -14,13 +14,15 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
 
     if($user != null){
         if(password_verify($password, $user["password"])){
-            if($user["role"] == 0){
-                $_SESSION['user_id'] = $user['user_id'];
-                header("Location: volunteer_dashboard.php");
-                exit();
-            }
-            else if($user["role"] == 1){
+            session_regenerate_id(true);
+            $_SESSION['user_id'] = (int)$user['user_id'];
+            $_SESSION['role']    = (int)$user['role'];
+
+            if($_SESSION['role'] === 1){
                 header("Location: NGO_dashboard.php");
+                exit();
+            } else {
+                header("Location: volunteer_dashboard.php");
                 exit();
             }
         }
@@ -37,7 +39,7 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Log in – Msaada</title>
+        <title>Log in - Msaada</title>
         <link rel="stylesheet" href="css/style.css">
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@600&family=Nunito:wght@400;500;700&display=swap" rel="stylesheet">
