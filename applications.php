@@ -10,7 +10,7 @@ if(!isset($_SESSION['user_id'])){
 $user_id = $_SESSION['user_id'];
 
 // Fetch volunteer name for navbar
-$stmt = $conn->prepare("SELECT * FROM volunteer_profiles WHERE user_id = ?");
+$stmt = $conn->prepare("SELECT * FROM volunteer_profiles WHERE id = ?");
 $stmt->bind_param("i", $user_id);
 $stmt->execute();
 $volunteer = $stmt->get_result()->fetch_assoc();
