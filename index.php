@@ -14,6 +14,7 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
 
     if($user != null){
         if(password_verify($password, $user["password"])){
+<<<<<<< HEAD
             session_regenerate_id(true);
             $_SESSION['user_id'] = (int)$user['user_id'];
             $_SESSION['role']    = (int)$user['role'];
@@ -25,6 +26,21 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
                 header("Location: volunteer_dashboard.php");
                 exit();
             }
+=======
+            // Remember who is logged in, so every other page knows.
+            session_regenerate_id(true);
+            $_SESSION['user_id'] = (int)$user['user_id'];
+            $_SESSION['role'] = (int)$user['role'];   // ngo/includes/init.php checks this
+
+            if($user["role"] == 0){
+                header("Location: volunteer_dashboard.php");
+                exit();
+            }
+            else if($user["role"] == 1){
+                header("Location: ngo/index.php");   // the NGO dashboard
+                exit();
+            }
+>>>>>>> 5ccafe7bdcd5e7a0ffb0939e76f2211dcb39d7ea
         }
         $error = "Invalid email or password.";
     }
