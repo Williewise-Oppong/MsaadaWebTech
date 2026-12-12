@@ -173,13 +173,16 @@ function opportunity_description($opportunity)
 // "Applied 2 days ago" plus a plain green word such as "New" or "Accepted".
 function applicant_status_line($applicant)
 {
-    $word = status_word($applicant['status']);
-    echo '<span class="applicantmeta">Applied ' . e($applicant['applied']);
+    $word  = status_word($applicant['status']);
+    $parts = [];
+    if ($applicant['applied'] !== '') {
+        $parts[] = 'Applied ' . e($applicant['applied']);
+    }
     if ($word !== '') {
         $class = ($applicant['status'] === 'rejected') ? 'statustext statusmuted' : 'statustext';
-        echo ' · <span class="' . $class . '">' . e($word) . '</span>';
+        $parts[] = '<span class="' . $class . '">' . e($word) . '</span>';
     }
-    echo '</span>';
+    echo '<span class="applicantmeta">' . implode(' · ', $parts) . '</span>';
 }
 
 // The list on the left. $selected_id is the applicant whose details are open.
@@ -222,7 +225,11 @@ function applicant_detail($opportunity_id, $applicant, $note = '')
     <div class="applicantpane">
         <div class="section">
             <h3 class="panename"><?php echo e($applicant['name']); ?></h3>
-            <p class="oppmeta"><?php echo e($applicant['location'] . ' · Applied ' . $applicant['applied']); ?></p>
+            <p class="oppmeta"><?php echo e(implode(' · ', array_filter([
+                                    $applicant['location'],
+                                    $applicant['applied'] !== '' ? 'Applied ' . $applicant['applied'] : '',
+                                    status_word($applicant['status']),
+                                ]))); ?></p>
             <?php decision_buttons($opportunity_id, $applicant['id']); ?>
             <p class="panenote" role="status"><?php echo e($note); ?></p>
         </div>
@@ -260,6 +267,10 @@ function applicants($opportunity_id, $applicants, $selected_id, $note = '')
 {
     echo '<section class="section" id="applicants">';
     echo '<h2 class="sectiontitle">Applicants (' . count($applicants) . ')</h2>';
+    if (count($applicants) === 0) {
+        echo '<p class="bodytext">No one has applied yet.</p></section>';
+        return;
+    }
     echo '<div class="applicants">';
     applicant_list($opportunity_id, $applicants, $selected_id);
     applicant_detail($opportunity_id, pick_applicant($applicants, $selected_id), $note);

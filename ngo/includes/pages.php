@@ -6,7 +6,6 @@
 // The page the site opens on: search bar + list of this NGO's opportunities.
 function formopportunities_page($id, $keywords = '', $place = '')
 {
-    // BACKEND: filter get_opportunities() by $keywords and $place.
     $opportunities = get_opportunitiessearch($id, $keywords, $place);
 
     formpage_start('Your opportunities', 'opportunities', $id, 'narrow');
@@ -32,7 +31,7 @@ function formopportunity_page($opportunity, $applicant_id = 0, $note = '')
     band();
     opportunity_description($opportunity);
     band();
-    applicants($opportunity['id'], $applicants, $selected['id'], $note);
+    applicants($opportunity['id'], $applicants, $selected['id'] ?? 0, $note);
     formpage_end();
 }
 

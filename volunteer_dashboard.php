@@ -1,23 +1,37 @@
-<?php 
+<?php
 session_start();
 require_once 'database.php';
+
+// Only logged-in volunteers (role 0) may use this page.
 if(!isset($_SESSION['user_id'])){
     header("Location: index.php");
     exit();
 }
+if(($_SESSION['role'] ?? null) !== 0){
+    header("Location: ngo/index.php");
+    exit();
+}
 $user_id = $_SESSION['user_id'];
 
-$stmt = $conn->prepare("SELECT * FROM volunteer_profiles WHERE user_id = ?");
+$stmt = $conn->prepare("SELECT * FROM Volunteer_Profiles WHERE id = ?");
 $stmt->bind_param("i", $user_id);
 $stmt->execute();
-$result = $stmt->get_result();
-$volunteer = $result->fetch_assoc();
+$volunteer = $stmt->get_result()->fetch_assoc();
 
-$stmt = $conn->query("SELECT * FROM opportunities WHERE deadline >= CURDATE()");
-$opportunities = $stmt->fetch_all(MYSQLI_ASSOC);
+// Open opportunities whose deadline has not passed, with the NGO's name. Drafts are hidden.
+$opportunities = $conn->query("
+    SELECT o.id, o.title, o.description, o.location, o.deadline, o.commitment, n.org_name
+    FROM Opportunities o
+    JOIN NGO_Profiles n ON n.user_id = o.ngo_id
+    WHERE o.status = 'open' AND o.deadline >= CURDATE()
+    ORDER BY o.deadline
+")->fetch_all(MYSQLI_ASSOC);
 
-$stmt = $conn->query("SELECT * FROM applications WHERE volunteer_id = " . $user_id);
-$applications = $stmt->fetch_all(MYSQLI_ASSOC);
+// The opportunities this volunteer has already applied to.
+$stmt = $conn->prepare("SELECT opportunity_id FROM Applications WHERE volunteer_id = ?");
+$stmt->bind_param("i", $user_id);
+$stmt->execute();
+$applied_ids = array_column($stmt->get_result()->fetch_all(MYSQLI_ASSOC), 'opportunity_id');
 ?>
 
 <!DOCTYPE html>
@@ -40,7 +54,7 @@ $applications = $stmt->fetch_all(MYSQLI_ASSOC);
                     <a class="navlink" href="applications.php">My Applications</a>
                 </nav>
                 <div class="account">
-                    <span><?php echo $volunteer['first_name'] . ' ' . $volunteer['last_name']; ?></span>
+                    <span><?php echo h($volunteer['first_name'] . ' ' . $volunteer['last_name']); ?></span>
                     <div class="accountdivider"></div>
                     <a class="navlink" href="logout.php">Log out</a>
                 </div>
@@ -56,14 +70,20 @@ $applications = $stmt->fetch_all(MYSQLI_ASSOC);
                         <p>No opportunities found right now. Check back soon.</p>
                     <?php else: ?>
                         <?php foreach($opportunities as $opp): ?>
+                            <?php $applied = in_array($opp['id'], $applied_ids); ?>
                             <div class="oppcard">
                                 <div>
-                                    <span class="oppname"><?php echo $opp['title']; ?></span>
-                                    <span class="oppmeta"><?php echo $opp['description']; ?></span>
-                                    <span class="oppmeta"><?php echo $opp['location']; ?> &nbsp;&middot;&nbsp; Deadline: <?php echo $opp['deadline']; ?></span>
+                                    <span class="oppname"><?php echo h($opp['title']); ?></span>
+                                    <span class="oppmeta"><?php echo h($opp['org_name']); ?></span>
+                                    <span class="oppmeta"><?php echo h($opp['description']); ?></span>
+                                    <span class="oppmeta"><?php echo h($opp['location'] . ' · ' . $opp['commitment']); ?> &nbsp;&middot;&nbsp; Deadline: <?php echo h($opp['deadline']); ?></span>
                                 </div>
                                 <div>
-                                    <a class="btn" href="applications.php?opportunity_id=<?php echo $opp['opportunity_id']; ?>">Apply</a>
+                                    <?php if($applied): ?>
+                                        <a class="btn btnoutline" href="applications.php?opportunity_id=<?php echo (int)$opp['id']; ?>">Applied</a>
+                                    <?php else: ?>
+                                        <a class="btn" href="applications.php?opportunity_id=<?php echo (int)$opp['id']; ?>">Apply</a>
+                                    <?php endif; ?>
                                 </div>
                             </div>
                         <?php endforeach; ?>
