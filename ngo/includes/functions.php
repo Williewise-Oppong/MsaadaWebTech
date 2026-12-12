@@ -30,6 +30,32 @@ function current_ngo_name($id = null)
     return $row['org_name'] ?? '';
 }
 
+// The NGO's profile row, or null if it has none.
+function get_profile($id)
+{
+    global $conn;
+
+    $statement = $conn->prepare("SELECT * FROM NGO_Profiles WHERE user_id = ?");
+    $statement->bind_param("i", $id);
+    $statement->execute();
+    return $statement->get_result()->fetch_assoc();
+}
+
+// Save changes to the NGO's profile.
+function save_profile($id, $p)
+{
+    global $conn;
+
+    $statement = $conn->prepare(
+        "UPDATE NGO_Profiles
+         SET org_name = ?, mission = ?, location = ?, focus_area = ?, company_size = ?
+         WHERE user_id = ?"
+    );
+    // 5 strings, then the id (an integer) for the WHERE
+    $statement->bind_param("sssssi", $p['org_name'], $p['mission'], $p['location'], $p['focus_area'], $p['company_size'], $id);
+    $statement->execute();
+}
+
 // Save a new opportunity from the "Post an opportunity" form.
 // It goes into two tables: Opportunities (the summary card) and
 // opportunities_dets (the full details page). Returns the new id.
@@ -143,10 +169,12 @@ function get_opportunitiessearch($id, $keyword="",$place="", ){
     if ($keyword != '' and $place != "") {
         global $conn;
 
-        $statement = $conn->prepare("SELECT o.* FROM Opportunities o, inner join opportunities_dets d on d.id=o.id WHERE o.ngo_id=? and (o.title Like ? or o.description like ? or d.needs like ? or d.duties) and location like ?");
+        // 6 placeholders: ngo_id, 4 keyword checks, 1 place check
+        $statement = $conn->prepare("SELECT o.* FROM Opportunities o inner join opportunities_dets d on d.id=o.id WHERE o.ngo_id=? and (o.title Like ? or o.description like ? or d.needs like ? or d.duties like ?) and o.location like ?");
         $searchk = '%' . $keyword . '%';
         $searchp= '%' . $place . '%';
-        $statement->bind_param("sss", $searchk, $searchk,$searchk, $searchp);   // "s" means the value is an string
+        // "i" = integer (the id), "s" = string. One letter per placeholder, in order.
+        $statement->bind_param("isssss", $id, $searchk, $searchk, $searchk, $searchk, $searchp);
         $statement->execute(); //execute sql
         $result = $statement->get_result();
         $opportunity = [];

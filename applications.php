@@ -16,22 +16,37 @@ $stmt->execute();
 $volunteer = $stmt->get_result()->fetch_assoc();
 
 // POST: submit the application
+$error = "";
 if($_SERVER["REQUEST_METHOD"] == "POST"){
     $opportunity_id = (int)$_POST['opportunity_id'];
+    $message      = trim($_POST['message'] ?? '');
+    $experience   = trim($_POST['experience'] ?? '');
+    $phone        = trim($_POST['phone'] ?? '');
+    $availability = trim($_POST['availability'] ?? '');
 
-    $stmt = $conn->prepare("SELECT application_id FROM applications WHERE volunteer_id = ? AND opportunity_id = ?");
-    $stmt->bind_param("ii", $user_id, $opportunity_id);
-    $stmt->execute();
-    $existing = $stmt->get_result()->fetch_assoc();
-
-    if($existing == null){
-        $stmt = $conn->prepare("INSERT INTO applications(volunteer_id, opportunity_id, status) VALUES (?, ?, 'pending')");
+    // experience, phone and availability are NOT NULL in the Applications table
+    if($experience == '' || $phone == '' || $availability == ''){
+        $error = "Please fill in your experience, phone number and availability.";
+    }
+    else if(strlen($phone) > 15){
+        $error = "Phone number must be 15 characters or fewer.";   // the column is varchar(15)
+    }
+    else{
+        $stmt = $conn->prepare("SELECT application_id FROM applications WHERE volunteer_id = ? AND opportunity_id = ?");
         $stmt->bind_param("ii", $user_id, $opportunity_id);
         $stmt->execute();
-    }
+        $existing = $stmt->get_result()->fetch_assoc();
 
-    header("Location: volunteer_dashboard.php");
-    exit();
+        if($existing == null){
+            $stmt = $conn->prepare("INSERT INTO applications(volunteer_id, opportunity_id, message, status, experience, phone, availability) VALUES (?, ?, ?, 'pending', ?, ?, ?)");
+            $stmt->bind_param("iissss", $user_id, $opportunity_id, $message, $experience, $phone, $availability);
+            $stmt->execute();
+        }
+
+        header("Location: volunteer_dashboard.php");
+        exit();
+    }
+    // If there was an error, carry on below and show the form again with the message.
 }
 
 // GET: no opportunity_id -> show My Applications list
@@ -168,9 +183,38 @@ $already_applied = $stmt->get_result()->fetch_assoc();
                         <a class="btn btnoutline" href="volunteer_dashboard.php">Back to Dashboard</a>
                     <?php else: ?>
                         <h2 class="sectiontitle">Apply</h2>
-                        <p class="bodytext">Ready to volunteer? Click below to submit your application. Your profile details will be shared with the NGO.</p>
+                        <p class="bodytext">Ready to volunteer? Tell the NGO a little about yourself. Your profile details will be shared with them.</p>
+                        <?php if($error != ''): ?>
+                            <p class="panenote" role="status"><?php echo htmlspecialchars($error); ?></p>
+                        <?php endif; ?>
+                        <!-- No action, so it posts back to this same URL (keeps ?opportunity_id=...) -->
                         <form method="POST">
                             <input type="hidden" name="opportunity_id" value="<?php echo $opp['opportunity_id']; ?>">
+                            <?php
+                            // Refill boxes after an error. The phone starts as the one on the profile.
+                            $old_message      = $_POST['message'] ?? '';
+                            $old_experience   = $_POST['experience'] ?? '';
+                            $old_phone        = $_POST['phone'] ?? ($volunteer['phone'] ?? '');
+                            $old_availability = $_POST['availability'] ?? '';
+                            ?>
+                            <div class="formgroup">
+                                <label class="formlabel" for="message">Why do you want to volunteer? (optional)</label>
+                                <textarea class="formfield" id="message" name="message" rows="4"><?php echo htmlspecialchars($old_message); ?></textarea>
+                            </div>
+                            <div class="formgroup">
+                                <label class="formlabel" for="experience">Relevant experience</label>
+                                <textarea class="formfield" id="experience" name="experience" rows="3" required><?php echo htmlspecialchars($old_experience); ?></textarea>
+                            </div>
+                            <div class="formrow">
+                                <div class="formgroup">
+                                    <label class="formlabel" for="phone">Phone number</label>
+                                    <input class="formfield" type="tel" id="phone" name="phone" maxlength="15" value="<?php echo htmlspecialchars($old_phone); ?>" required>
+                                </div>
+                                <div class="formgroup">
+                                    <label class="formlabel" for="availability">Availability</label>
+                                    <input class="formfield" type="text" id="availability" name="availability" placeholder="e.g. Saturdays, 9am to 12pm" value="<?php echo htmlspecialchars($old_availability); ?>" required>
+                                </div>
+                            </div>
                             <div class="formbuttons">
                                 <button class="btn" type="submit">Submit Application</button>
                                 <a class="btn btnoutline" href="volunteer_dashboard.php">Cancel</a>
