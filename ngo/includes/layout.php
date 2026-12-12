@@ -3,12 +3,13 @@
 // The parts that wrap every page: header at the top, footer at the bottom.
 
 // The top bar. $current_page decides which menu link gets the green underline.
-// Use 'opportunities' or 'post'.
+// Use 'opportunities', 'post' or 'profile'.
 function formheader($current_page, $id)
 {
     $links = [
         'opportunities' => ['Opportunities', 'index.php'],
         'post'          => ['Post an opportunity', 'post.php'],
+        'profile'       => ['Profile', 'profile.php'],
     ];
     ?>
     <header class="header">
@@ -25,6 +26,9 @@ function formheader($current_page, $id)
             <?php echo icon('person'); ?>
             <span class="accountdivider"></span>
             <span><?php echo e(current_ngo_name($id)); ?></span>
+            <span class="accountdivider"></span>
+            <!-- logout.php is in the project root, one folder up -->
+            <a class="navlink" href="../logout.php">Log out</a>
         </div>
     </header>
     <?php
