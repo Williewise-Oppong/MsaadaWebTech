@@ -1,7 +1,6 @@
 <?php
 // functions.php
-// Small helpers and SAMPLE DATA.
-// The sample functions return plain arrays. Replace their insides with
+// Small helpers 
 // database queries and keep the same array keys, and every page keeps working.
 require_once __DIR__ . '/../../database.php'; // the main database.php in the project root
 // Make text safe to print inside HTML. Use it on every value from the database.
@@ -211,22 +210,7 @@ function get_applicants($opportunity_id)
         ];
     }
     return $applicants;
-}
-
-// Save Accept / Reject for one application. Only touches an application
-// that belongs to this opportunity. $decision is 'accepted' or 'rejected'.
-function set_application_status($opportunity_id, $application_id, $decision)
-{
-    global $conn;
-    if (!in_array($decision, ['accepted', 'rejected'], true)) {
-        return false;
-    }
-    $statement = $conn->prepare(
-        "UPDATE Applications SET status = ? WHERE application_id = ? AND opportunity_id = ?"
-    );
-    $statement->bind_param("sii", $decision, $application_id, $opportunity_id);
-    $statement->execute();
-    return $statement->affected_rows >= 0;
+   
 }
 
 // Pick one applicant out of a list by id. If no id is given, return the first one.
