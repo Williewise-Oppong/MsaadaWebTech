@@ -1,2 +1,5 @@
 # macOS folder settings files
 .DS_Store
+
+# Real database details (copy config.sample.php to config.local.php). Never commit this file.
+config.local.php
