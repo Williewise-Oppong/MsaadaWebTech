@@ -6,7 +6,6 @@
 // The page the site opens on: search bar + list of this NGO's opportunities.
 function formopportunities_page($id, $keywords = '', $place = '')
 {
-    // BACKEND: filter get_opportunities() by $keywords and $place.
     $opportunities = get_opportunitiessearch($id, $keywords, $place);
 
     formpage_start('Your opportunities', 'opportunities', $id, 'narrow');
@@ -32,7 +31,42 @@ function formopportunity_page($opportunity, $applicant_id = 0, $note = '')
     band();
     opportunity_description($opportunity);
     band();
-    applicants($opportunity['id'], $applicants, $selected['id'], $note);
+    applicants($opportunity['id'], $applicants, $selected['id'] ?? 0, $note);
+    formpage_end();
+}
+
+// The NGO's profile: a form to view and edit its details.
+// $p is the profile row, $note is a message such as "Profile saved."
+function formprofile_page($id, $p, $note = '')
+{
+    // Same choices as the NGO sign-up form (ngo/signup.php).
+    $areas = ['Education', 'Healthcare', 'Environment', 'Poverty Alleviation', 'Human Rights', 'Community Development', 'Other'];
+    $sizes = ['1-10 employees', '11-50 employees', '51-100 employees', '100+ employees'];
+
+    // Older rows may hold a value that is not in the list (e.g. '11-50').
+    // Add it, so the dropdown shows it instead of quietly changing it.
+    if (!in_array($p['focus_area'], $areas)) {
+        $areas[] = $p['focus_area'];
+    }
+    if (!in_array($p['company_size'], $sizes)) {
+        $sizes[] = $p['company_size'];
+    }
+
+    formpage_start('Your profile', 'profile', $id, 'narrow');
+    page_head('Your profile');
+    if ($note !== '') {
+        echo '<p class="panenote" role="status">' . e($note) . '</p>';
+    }
+    echo '<form class="formbox" method="post" action="profile.php">';
+    field('Organisation name', 'org_name', $p['org_name']);
+    textarea_field('Mission', 'mission', 4, $p['mission']);
+    field('Location', 'location', $p['location']);
+    echo '<div class="formrow">';
+    select_field('Focus area', 'focus_area', $areas, $p['focus_area']);
+    select_field('Organisation size', 'company_size', $sizes, $p['company_size']);
+    echo '</div>';
+    echo '<div class="formbuttons"><button class="btn" type="submit">Save changes</button></div>';
+    echo '</form>';
     formpage_end();
 }
 
