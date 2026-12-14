@@ -1,0 +1,418 @@
+/* ==========================================================================
+   Msaada - extra.css
+   Small additions on top of style.css, used by the sign-in pages, the About page
+   and the volunteer pages. style.css itself is not changed: it keeps the colours,
+   fonts and sizes (the variables at the top of style.css), and this file uses them.
+   Same rules as style.css: flat lowercase class names, no ids and no inline styles for styling.
+   CONTENTS
+    1. Extra variables
+    2. Accessibility helpers
+    3. Messages (notices)
+    4. Links and footer
+    5. Status badges and skill tags
+    6. Filter chips
+    7. Sign-in and sign-up pages
+    8. About page
+    9. Small screens
+   @author King Kwabenna
+   ========================================================================== */
+
+/* ==========================================================================
+   1. EXTRA VARIABLES
+   ========================================================================== */
+:root {
+    --error:      #b3261e;   /* error messages */
+    --error-text: #7a1c15;   /* text inside an error box */
+    --error-tint: #fdf4f3;   /* background of an error box */
+    --warn:       #8a4b00;   /* "closing soon" (white background passes contrast) */
+}
+
+/* ==========================================================================
+   2. ACCESSIBILITY HELPERS
+   ========================================================================== */
+/* "Skip to the main content": hidden until someone tabs to it */
+.skiplink {
+    position: absolute;
+    left: -9999px;
+    top: 8px;
+    z-index: 10;
+    padding: 10px 16px;
+    border: 2px solid var(--green);
+    border-radius: var(--radius-s);
+    background: var(--white);
+    color: var(--text);
+    font-weight: 700;
+}
+.skiplink:focus {
+    left: 16px;
+}
+/* Text for screen readers only */
+.visuallyhidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ==========================================================================
+   3. MESSAGES
+   A box at the top of a page: "Profile saved.", "Invalid email or password." ...
+   ========================================================================== */
+.notice {
+    margin: 0 0 22px;
+    padding: 14px 18px;
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--line-dark);
+    border-radius: var(--radius-s);
+    background: var(--band);
+    line-height: 1.5;
+}
+.noticesuccess {
+    border-color: #bfe3cf;
+    border-left-color: var(--green);
+    background: var(--green-tint);
+    color: var(--green-bold);
+    font-weight: 600;
+}
+.noticeerror {
+    border-color: #efc4c0;
+    border-left-color: var(--error);
+    background: var(--error-tint);
+    color: var(--error-text);
+}
+
+/* ==========================================================================
+   4. LINKS AND FOOTER
+   ========================================================================== */
+/* A small green text link, for actions that are not buttons */
+.textlink {
+    color: var(--green-text);
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    font-family: var(--font-body);
+}
+.textlink:hover {
+    color: var(--green-hover);
+}
+.footerlink {
+    color: var(--muted);
+    text-decoration: none;
+}
+.footerlink:hover {
+    color: var(--green-hover);
+}
+/* A small grey help line under a form field */
+.formhint {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+.formfield[readonly] {
+    background: var(--band);
+    color: var(--muted);
+}
+
+/* ==========================================================================
+   5. STATUS BADGES AND SKILL TAGS
+   ========================================================================== */
+.badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border: 1px solid var(--line-dark);
+    border-radius: 999px;
+    background: var(--white);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+.badgepending {
+    border-color: var(--line);
+    background: var(--band);
+}
+.badgeaccepted {
+    border-color: var(--green);
+    background: var(--green-tint);
+    color: var(--green-bold);
+}
+.badgerejected {
+    border-color: var(--line);
+    background: var(--white);
+    color: var(--muted);
+}
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+}
+.tag {
+    display: inline-block;
+    padding: 3px 11px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--white);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+/* A skill the volunteer has */
+.tagmatch {
+    border-color: #bfe3cf;
+    background: var(--green-tint);
+    color: var(--green-bold);
+}
+.tagmore {
+    border-style: dashed;
+}
+
+/* ==========================================================================
+   6. FILTER CHIPS
+   Pill-shaped choices. The real radio button or checkbox sits on top (invisible), so they
+   work with the keyboard and screen readers. The tabs on My applications use the same look.
+   ========================================================================== */
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.chip {
+    position: relative;
+    display: inline-block;
+}
+.chipinput {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+.chiplabel {
+    display: inline-block;
+    padding: 8px 16px;
+    border: 1px solid var(--line-dark);
+    border-radius: 999px;
+    background: var(--white);
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+.chiplabel:hover {
+    border-color: var(--text);
+}
+.chipinput:checked + .chiplabel,
+.chipon {
+    border-color: var(--green);
+    background: var(--green-tint);
+    color: var(--green-bold);
+}
+.chipinput:focus-visible + .chiplabel {
+    outline: 3px solid var(--green);
+    outline-offset: 2px;
+}
+.chipcount {
+    display: inline-block;
+    min-width: 22px;
+    margin-left: 4px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--band);
+    color: var(--text);
+    font-size: 13px;
+    text-align: center;
+}
+
+/* ==========================================================================
+   7. SIGN-IN AND SIGN-UP PAGES
+   The log in page has a short introduction on the left and the form on the right.
+   The sign-up pages have only the form, in the middle of the page.
+   ========================================================================== */
+.authmain {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 40px 64px;
+    max-width: 1100px;
+}
+.authintro {
+    flex: 1 1 340px;
+    max-width: 460px;
+    padding-top: 6px;
+}
+.authtagline {
+    margin: 0 0 16px;
+    font-family: var(--font-heading);
+    font-size: 40px;
+    font-weight: 600;
+    line-height: 1.15;
+}
+.authbox {
+    flex: 0 1 480px;
+    width: 100%;
+    max-width: 480px;
+}
+.authlead {
+    margin: 0 0 22px;
+    color: var(--muted);
+    line-height: 1.6;
+}
+.authlinks {
+    margin: 22px 0 0;
+    color: var(--muted);
+    line-height: 1.8;
+}
+.authbox .formbuttons .btn {
+    width: 100%;
+    text-align: center;
+}
+/* The demo accounts, shown only on the demo site */
+.demobox {
+    margin-top: 28px;
+    padding: 18px 20px;
+    border: 1px dashed var(--line-dark);
+    border-radius: var(--radius);
+}
+.demotitle {
+    margin: 0 0 10px;
+    font-size: 16px;
+}
+
+/* ==========================================================================
+   8. ABOUT PAGE
+   ========================================================================== */
+.aboutlead {
+    max-width: 62ch;
+    margin: 0 0 12px;
+    font-size: 19px;
+    line-height: 1.6;
+}
+.aboutgrid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+.aboutcard {
+    flex: 1 1 320px;
+    padding: 26px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+.aboutcard .sectiontitle {
+    font-family: var(--font-heading);
+    font-size: 26px;
+    font-weight: 600;
+}
+.stepslist {
+    margin: 0;
+    padding-left: 22px;
+    line-height: 1.7;
+}
+.stepslist li + li {
+    margin-top: 8px;
+}
+.sdgcard {
+    padding: 26px;
+    border: 1px solid #bfe3cf;
+    border-radius: var(--radius);
+    background: var(--green-tint);
+}
+.sdgnumber {
+    margin: 0 0 4px;
+    color: var(--green-bold);
+    font-weight: 700;
+}
+.sdgtitle {
+    margin: 0 0 10px;
+    font-family: var(--font-heading);
+    font-size: 30px;
+    font-weight: 600;
+}
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px;
+}
+.statitem {
+    display: flex;
+    flex-direction: column;
+    padding: 14px 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+.statnum {
+    color: var(--green-dark);
+    font-family: var(--font-heading);
+    font-size: 34px;
+    font-weight: 600;
+    line-height: 1.1;
+}
+.statlabel {
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+}
+.demolist {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.demoitem {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+}
+.demoitem:first-child {
+    padding-top: 0;
+    border-top: 0;
+}
+.demorole {
+    flex: 0 0 100%;
+    font-weight: 700;
+}
+.demofield {
+    flex: 0 0 100%;
+    color: var(--muted);
+    font-size: 14px;
+}
+.demofield code {
+    margin-left: 4px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--band);
+    color: var(--text);
+    font-size: 14px;
+}
+
+/* ==========================================================================
+   9. SMALL SCREENS
+   On a phone the log in form comes before the introduction.
+   ========================================================================== */
+@media (max-width: 800px) {
+    .authintro {
+        order: 2;
+    }
+    .authtagline {
+        font-size: 32px;
+    }
+}
