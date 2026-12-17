@@ -1,6 +1,8 @@
 <?php
 // index.php - the page the site opens on: your list of opportunities.
 // index.php?tab=deleted shows the deleted ones.
+//
+// @author Ewurakua Amoah
 require_once __DIR__ . '/includes/init.php';
 // Text only. Anything else counts as empty.
 $keywords = is_string($_GET['keywords'] ?? null) ? $_GET['keywords'] : '';

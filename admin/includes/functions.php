@@ -1,6 +1,8 @@
 <?php
 // admin/includes/functions.php
 // Helpers and database queries for the admin pages.
+//
+// @author Ewurakua Amoah
 
 require_once __DIR__ . '/../../includes/accounts.php';   // $conn, h(), form_value(), csrf, audit()
 require_once __DIR__ . '/../../includes/forms.php';      // field(), select_field(), textarea_field()

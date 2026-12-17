@@ -1,5 +1,7 @@
 <?php
 // opportunity.php?id=2&applicant=3 - one opportunity and its applicants.
+//
+// @author Ewurakua Amoah
 require_once __DIR__ . '/includes/init.php';
 
 $opportunity = get_opportunity($_GET['id'] ?? 0);

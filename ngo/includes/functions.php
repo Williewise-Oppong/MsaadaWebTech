@@ -2,6 +2,8 @@
 // functions.php
 // Helpers and all database queries for the NGO pages.
 // Pages call these and never write SQL.
+//
+// @author Ewurakua Amoah
 
 require_once __DIR__ . '/../../database.php';          // $conn
 require_once __DIR__ . '/../../includes/common.php';   // shared helpers

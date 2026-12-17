@@ -1,6 +1,8 @@
 <?php
 // admin/includes/init.php
 // Every admin page starts with this file.
+//
+// @author Ewurakua Amoah
 
 require_once __DIR__ . '/../../includes/common.php';
 start_session();

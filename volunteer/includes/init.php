@@ -4,7 +4,7 @@
 // It checks who is logged in, then loads all the other include files, so pages never repeat
 // the same require lines. (Same idea as ngo/includes/init.php.)
 //
-// @author King Kwabenna
+// @author King Kwabenna, Ewurakua Amoah (log out blocked volunteers)
 
 session_start();
 

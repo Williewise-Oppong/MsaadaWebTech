@@ -1,7 +1,7 @@
 <?php
 // ngo/signup.php - NGO sign up. Volunteers sign up on ../register.php.
 //
-// @author William Assan (first version), King Kwabenna (this version, with the shared layout)
+// @author William Assan (first version), King Kwabenna (this version, with the shared layout), Ewurakua Amoah (new NGOs start pending)
 require_once __DIR__ . '/../includes/common.php';
 start_session();
 require_once __DIR__ . '/../includes/accounts.php';       // also loads ../database.php ($conn)

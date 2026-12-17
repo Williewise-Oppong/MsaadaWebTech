@@ -16,7 +16,7 @@
 //
 // Each line says PASS or FAIL. At the end it prints the totals. The exit code is 1 when anything failed.
 //
-// @author King Kwabenna
+// @author King Kwabenna, Ewurakua Amoah (CSRF token, pending NGO checks)
 
 if (PHP_SAPI !== 'cli') {
     exit("Run this from the command line: php tests/e2e.php http://localhost/FinalProjectWebTech\n");

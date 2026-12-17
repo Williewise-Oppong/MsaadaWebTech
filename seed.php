@@ -2,6 +2,7 @@
 // seed.php - adds one demo NGO with three opportunities.
 // Safe to run twice: the second time does nothing.
 // Terminal only:  /Applications/XAMPP/xamppfiles/bin/php seed.php
+// @author Ewurakua Amoah
 if (PHP_SAPI !== 'cli') {   // browser? stop
     http_response_code(404);
     exit;

@@ -1,6 +1,8 @@
 <?php
 // post.php       - the form for creating a new opportunity.
 // post.php?id=5  - the same form, for editing a draft. Only drafts can be edited.
+//
+// @author Ewurakua Amoah
 require_once __DIR__ . '/includes/init.php'; // also gives us $ngo_id
 
 $note    = '';

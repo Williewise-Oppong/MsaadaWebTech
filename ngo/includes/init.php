@@ -2,6 +2,8 @@
 // init.php
 // Every page file starts by including this one file.
 // It loads all the function files, so pages never repeat the same require lines.
+//
+// @author Ewurakua Amoah
 
 session_start();
 

@@ -2,6 +2,8 @@
 -- Sample data for the msaada database.
 -- Run schema.sql first (it creates empty tables), then run this file.
 --
+-- @author Ewurakua Amoah
+--
 -- Rows per table:
 --   Users 21 (ids 1-10 are NGOs, ids 11-20 are volunteers, id 21 is the admin)
 --   NGO_Profiles 10, Volunteer_Profiles 10 (one per user of that role)

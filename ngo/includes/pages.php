@@ -2,6 +2,8 @@
 // pages.php
 // One function per full page. A page = start, a few components, end.
 // The page files (index.php, opportunity.php, post.php) just call these.
+//
+// @author Ewurakua Amoah
 
 // The page the site opens on: search bar + list of this NGO's opportunities.
 // $tab is '' (all) or 'deleted'. $top_note shows above the list.

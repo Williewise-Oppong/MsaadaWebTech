@@ -1,6 +1,8 @@
 <?php
 // admin/includes/layout.php
 // The top bar and bottom bar of every admin page.
+//
+// @author Ewurakua Amoah
 
 // Opens the page. $current is 'users' or 'new_admin' (the green underline).
 function admin_page_start($title, $current, $admin_id)

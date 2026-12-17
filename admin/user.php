@@ -1,6 +1,8 @@
 <?php
 // admin/user.php?id=5
 // One user: details, status, Verified badge, private note, history and delete.
+//
+// @author Ewurakua Amoah
 
 require_once __DIR__ . '/includes/init.php';
 

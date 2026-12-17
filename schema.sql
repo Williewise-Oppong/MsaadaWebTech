@@ -6,6 +6,8 @@
 -- Generation Time: Dec 03, 2026 at 08:39 PM
 -- Server version: 10.4.28-MariaDB
 -- PHP Version: 8.2.4
+--
+-- @author Ewurakua Amoah (Users status columns, Admin_History, Login_Attempts)
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;

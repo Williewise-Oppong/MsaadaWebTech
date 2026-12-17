@@ -2,6 +2,8 @@
 // components.php
 // Small reusable pieces. Each function prints one piece of HTML.
 // Pages are built by calling these in order (see pages.php).
+//
+// @author Ewurakua Amoah
 
 // ---------- Icons ----------
 // Returns an inline SVG icon. It takes its colour from the text around it.

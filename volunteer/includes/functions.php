@@ -9,7 +9,7 @@
 // An application with no status in the database (the column allows NULL) counts as pending,
 // the same as on the NGO pages.
 //
-// @author King Kwabenna
+// @author King Kwabenna, Ewurakua Amoah (hide pending and blocked NGOs, hide deleted opportunities)
 
 require_once __DIR__ . '/../../database.php';        // gives us $conn and h()
 require_once __DIR__ . '/../../includes/common.php'; // text helpers shared with the public pages

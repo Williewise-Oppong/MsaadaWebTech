@@ -5,7 +5,7 @@
 // The class names are the ones in css/style.css (lolo's stylesheet) plus a few extra ones in
 // css/extra.css and volunteer/css/volunteer.css.
 //
-// @author King Kwabenna
+// @author King Kwabenna, Ewurakua Amoah (Verified badge, notes for removed opportunities and organisations)
 
 // ---------- Icons ----------
 // Returns an inline SVG icon. It takes its colour from the text around it.

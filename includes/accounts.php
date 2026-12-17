@@ -6,7 +6,7 @@
 // Roles:    0 = volunteer, 1 = NGO, 2 = admin
 // Statuses: 'pending' (new NGO), 'allowed', 'blocked'
 //
-// @author King Kwabenna
+// @author King Kwabenna, Ewurakua Amoah (log in limit, admin role, user statuses, blocked accounts)
 
 require_once __DIR__ . '/../database.php';   // $conn, app_setting(), h()
 require_once __DIR__ . '/common.php';
