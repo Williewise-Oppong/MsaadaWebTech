@@ -390,7 +390,7 @@ function get_opportunity($id, $volunteer_id)
          JOIN Users nu ON nu.user_id = o.ngo_id
          LEFT JOIN opportunities_dets d ON d.id = o.id
          LEFT JOIN Applications a ON a.opportunity_id = o.id AND a.volunteer_id = ?
-         WHERE o.id = ? AND nu.status = 'allowed'
+         WHERE o.id = ? AND nu.status = 'allowed' AND o.status <> 'deleted'
            AND (o.status IN ('open', 'paused', 'closed') OR a.application_id IS NOT NULL)
          ORDER BY a.application_id DESC
          LIMIT 1"

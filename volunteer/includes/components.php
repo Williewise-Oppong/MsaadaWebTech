@@ -473,15 +473,16 @@ function withdraw_form($application)
 function application_card($application)
 {
     $place = place_text($application['location'], $application['commitment']);
-    $gone  = $application['ngo_status'] !== 'allowed';   // NGO blocked (or back to pending)
+    $gone    = $application['ngo_status'] !== 'allowed';             // NGO blocked (or back to pending)
+    $removed = $application['opportunity_status'] === 'deleted';      // NGO deleted the opportunity
     ?>
     <article class="oppcard appcard">
         <div class="oppbody">
-            <?php if ($gone) { ?>
+            <?php if ($gone || $removed) { ?>
                 <!-- No link: the opportunity page can't be opened any more -->
                 <span class="oppname"><?php echo e($application['title']); ?></span>
                 <span class="opporg"><?php echo e($application['org_name']); ?></span>
-                <span class="oppmeta">This organisation is no longer on Msaada.</span>
+                <span class="oppmeta"><?php echo $gone ? 'This organisation is no longer on Msaada.' : 'Opportunity has been removed.'; ?></span>
             <?php } else { ?>
                 <a class="oppname applink" href="opportunity.php?id=<?php echo (int) $application['opportunity_id']; ?>"><?php echo e($application['title']); ?></a>
                 <span class="opporg"><?php echo e($application['org_name']); ?></span>

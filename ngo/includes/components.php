@@ -66,10 +66,14 @@ function bullets($items)
 // ---------- Search bar ----------
 
 // The pill-shaped search bar. It sends ?keywords=...&place=... to the same page.
-function search_bar($keywords = '', $place = '')
+// $tab keeps the open tab ('' or 'deleted') when searching.
+function search_bar($keywords = '', $place = '', $tab = '')
 {
 ?>
     <form class="searchbar" action="index.php" method="get">
+        <?php if ($tab !== '') { ?>
+            <input type="hidden" name="tab" value="<?php echo e($tab); ?>">
+        <?php } ?>
         <div class="searchfield">
             <?php echo icon('search'); ?>
             <input class="searchinput" type="text" name="keywords" value="<?php echo e($keywords); ?>"
@@ -117,6 +121,20 @@ function opportunity_card($opportunity)
 <?php
 }
 
+// Two tabs above the list: all opportunities, and the deleted ones.
+// The open tab is a filled button, the other an outline button.
+function list_tabs($tab)
+{
+    $tabs = ['' => ['Opportunities', 'index.php'], 'deleted' => ['Deleted', 'index.php?tab=deleted']];
+    echo '<nav class="panebuttons" aria-label="Opportunity lists">';
+    foreach ($tabs as $key => $info) {
+        $here = ($key === $tab);
+        echo '<a class="btn' . ($here ? '' : ' btnoutline') . '" href="' . e($info[1]) . '"'
+            . ($here ? ' aria-current="page"' : '') . '>' . e($info[0]) . '</a>';
+    }
+    echo '</nav>';
+}
+
 // A stack of cards. Pass it the array from get_opportunities().
 function opportunity_list($opportunities)
 {
@@ -145,18 +163,63 @@ function opportunity_head($opportunity)
 <?php
 }
 
-// Draft notice with a Publish button.
-function draft_box($opportunity, $note = '')
+// Draft notice with Edit, Publish and Delete.
+function draft_box($opportunity)
 {
+    $id = (int) $opportunity['id'];
 ?>
-    <form class="panebuttons" method="post" action="opportunity.php?id=<?php echo (int) $opportunity['id']; ?>">
+    <p class="bodytext">This is a draft. Volunteers cannot see it until you publish it.</p>
+    <form class="panebuttons" method="post" action="opportunity.php?id=<?php echo $id; ?>">
         <?php echo csrf_field(); // secret code ?>
-        <p class="bodytext">This is a draft. Volunteers cannot see it until you publish it.</p>
+        <a class="btn btnoutline" href="post.php?id=<?php echo $id; ?>">Edit draft</a>
         <button class="btn" type="submit" name="action" value="publish">Publish opportunity</button>
     </form>
-    <?php if ($note !== '') { ?>
-        <p class="panenote" role="status"><?php echo e($note); ?></p>
-    <?php } ?>
+    <?php delete_form($id); ?>
+<?php
+}
+
+// For open, paused and closed opportunities: the status and the buttons to change it.
+function status_box($opportunity)
+{
+    $id     = (int) $opportunity['id'];
+    $status = $opportunity['status'];
+    $words  = [
+        'open'   => 'Open. Volunteers can see it and apply.',
+        'paused' => 'Paused. Volunteers can see it but cannot apply.',
+        'closed' => 'Closed. Volunteers can see it but cannot apply.',
+    ];
+?>
+    <p class="bodytext"><?php echo e($words[$status] ?? ucfirst($status)); ?></p>
+    <form class="panebuttons" method="post" action="opportunity.php?id=<?php echo $id; ?>">
+        <?php echo csrf_field(); // secret code ?>
+        <?php if ($status === 'open') { ?>
+            <button class="btn btnoutline" type="submit" name="action" value="pause">Pause</button>
+        <?php } ?>
+        <?php if ($status === 'open' || $status === 'paused') { ?>
+            <button class="btn btnoutline" type="submit" name="action" value="close">Close</button>
+        <?php } ?>
+        <?php if ($status === 'paused' || $status === 'closed') { ?>
+            <button class="btn" type="submit" name="action" value="reopen">Reopen</button>
+        <?php } ?>
+    </form>
+    <?php delete_form($id); ?>
+<?php
+}
+
+// Delete, with a "Yes, delete" step so it can't be pressed by mistake.
+// <details> opens and closes by itself, no JavaScript needed.
+function delete_form($id)
+{
+?>
+    <details class="section">
+        <summary>Delete this opportunity</summary>
+        <form class="panebuttons" method="post" action="opportunity.php?id=<?php echo (int) $id; ?>">
+            <?php echo csrf_field(); // secret code ?>
+            <p class="bodytext">Volunteers will no longer see it. Anyone who applied will see
+                "Opportunity has been removed." It moves to your Deleted tab.</p>
+            <button class="btn btnoutline" type="submit" name="action" value="delete">Yes, delete</button>
+        </form>
+    </details>
 <?php
 }
 
@@ -234,8 +297,9 @@ function decision_buttons($opportunity_id, $applicant_id)
 }
 
 // The panel on the right: name, buttons, message, details and contact.
+// $can_decide = false hides Accept and Reject (deleted opportunities).
 // $note is an optional one-line message such as "You accepted Esi Owusu."
-function applicant_detail($opportunity_id, $applicant, $note = '')
+function applicant_detail($opportunity_id, $applicant, $note = '', $can_decide = true)
 {
 ?>
     <div class="applicantpane">
@@ -246,7 +310,9 @@ function applicant_detail($opportunity_id, $applicant, $note = '')
                                     $applicant['applied'] !== '' ? 'Applied ' . $applicant['applied'] : '',
                                     status_word($applicant['status']),
                                 ]))); ?></p>
-            <?php decision_buttons($opportunity_id, $applicant['id']); ?>
+            <?php if ($can_decide) {
+                decision_buttons($opportunity_id, $applicant['id']);
+            } ?>
             <p class="panenote" role="status"><?php echo e($note); ?></p>
         </div>
         <?php band(); ?>
@@ -279,7 +345,7 @@ function applicant_detail($opportunity_id, $applicant, $note = '')
 }
 
 // The whole applicants block: heading, list on the left, details on the right.
-function applicants($opportunity_id, $applicants, $selected_id, $note = '')
+function applicants($opportunity_id, $applicants, $selected_id, $note = '', $can_decide = true)
 {
     echo '<section class="section" id="applicants">';
     echo '<h2 class="sectiontitle">Applicants (' . count($applicants) . ')</h2>';
@@ -289,7 +355,7 @@ function applicants($opportunity_id, $applicants, $selected_id, $note = '')
     }
     echo '<div class="applicants">';
     applicant_list($opportunity_id, $applicants, $selected_id);
-    applicant_detail($opportunity_id, pick_applicant($applicants, $selected_id), $note);
+    applicant_detail($opportunity_id, pick_applicant($applicants, $selected_id), $note, $can_decide);
     echo '</div></section>';
 }
 
@@ -322,12 +388,12 @@ function textarea_field($label, $name, $rows, $value = '')
         . '<textarea class="formfield" id="' . e($name) . '" name="' . e($name) . '" rows="' . (int) $rows . '">' . e($value) . '</textarea></div>';
 }
 
-// The whole "post an opportunity" form.
+// The whole "post an opportunity" form. $edit_id > 0 = editing that draft.
 // $v = what was typed, to refill the form.
-function opportunity_form($v = [])
+function opportunity_form($v = [], $edit_id = 0)
 {
 ?>
-    <form class="formbox" method="post" action="post.php">
+    <form class="formbox" method="post" action="post.php<?php echo $edit_id > 0 ? '?id=' . (int) $edit_id : ''; ?>">
         <?php echo csrf_field(); // secret code ?>
         <h2 class="formsection">The basics</h2>
         <?php

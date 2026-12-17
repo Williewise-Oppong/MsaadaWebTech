@@ -4,12 +4,13 @@
 // The page files (index.php, opportunity.php, post.php) just call these.
 
 // The page the site opens on: search bar + list of this NGO's opportunities.
-function formopportunities_page($id, $keywords = '', $place = '')
+// $tab is '' (all) or 'deleted'. $top_note shows above the list.
+function formopportunities_page($id, $keywords = '', $place = '', $tab = '', $top_note = '')
 {
-    $opportunities = get_opportunitiessearch($id, $keywords, $place);
+    $opportunities = get_opportunitiessearch($id, $keywords, $place, $tab);
 
     formpage_start('Your opportunities', 'opportunities', $id, 'narrow');
-    search_bar($keywords, $place);
+    search_bar($keywords, $place, $tab);
     echo '<div class="listcolumn">';
     page_head('Your opportunities', 'Post an opportunity', 'post.php');
     // Not approved yet? Say so.
@@ -17,6 +18,10 @@ function formopportunities_page($id, $keywords = '', $place = '')
         echo '<p class="panenote" role="status">Your organisation is waiting for approval. '
             . 'Volunteers can\'t see your opportunities yet.</p>';
     }
+    if ($top_note !== '') {
+        echo '<p class="panenote" role="status">' . e($top_note) . '</p>';
+    }
+    list_tabs($tab);
     opportunity_list($opportunities);
     echo '</div>';
     formpage_end();
@@ -33,8 +38,13 @@ function formopportunity_page($opportunity, $applicant_id = 0, $note = '', $top_
     formpage_start($opportunity['title'], 'opportunities', $opportunity['ngo_id']);
     opportunity_head($opportunity);
     if ($opportunity['status'] === 'draft') {
-        draft_box($opportunity, $top_note);          // draft: show Publish button
-    } elseif ($top_note !== '') {
+        draft_box($opportunity);                     // draft: Edit, Publish, Delete
+    } elseif ($opportunity['status'] === 'deleted') {
+        echo '<p class="bodytext">This opportunity was deleted. Volunteers can\'t see it.</p>';
+    } else {
+        status_box($opportunity);                    // open, paused, closed: Pause, Close, Reopen, Delete
+    }
+    if ($top_note !== '') {
         echo '<p class="panenote" role="status">' . e($top_note) . '</p>';
     }
     band();
@@ -42,7 +52,8 @@ function formopportunity_page($opportunity, $applicant_id = 0, $note = '', $top_
     band();
     opportunity_description($opportunity);
     band();
-    applicants($opportunity['id'], $applicants, $selected['id'] ?? 0, $note);
+    // Deleted: applicants can be seen but not accepted or rejected
+    applicants($opportunity['id'], $applicants, $selected['id'] ?? 0, $note, $opportunity['status'] !== 'deleted');
     formpage_end();
 }
 
@@ -98,18 +109,22 @@ function formprofile_page($id, $p, $note = '')
     formpage_end();
 }
 
-// The form for creating a new opportunity.
-// $v = what was typed, to refill the form.
-function formpost_page($id, $note = '', $v = [])
+// The form for creating a new opportunity, or editing a draft.
+// $v = what was typed, to refill the form. $edit_id = the draft's id (0 = new).
+function formpost_page($id, $note = '', $v = [], $edit_id = 0)
 {
-    formpage_start('Post an opportunity', 'post', $id);
-    page_head('Post an opportunity');
+    $title = $edit_id > 0 ? 'Edit draft' : 'Post an opportunity';
+    formpage_start($title, 'post', $id);
+    if ($edit_id > 0) {
+        echo '<a class="backlink" href="opportunity.php?id=' . (int) $edit_id . '">‹ Back to the draft</a>';
+    }
+    page_head($title);
     echo '<p class="bodytext">Tell volunteers what you need help with.</p>';
     if ($note !== '') {
         echo '<p class="panenote" role="status">' . e($note) . '</p>';
     }
     echo '<div class="formlayout">';
-    opportunity_form($v);
+    opportunity_form($v, $edit_id);
     form_preview($id);
     echo '</div>';
     formpage_end();

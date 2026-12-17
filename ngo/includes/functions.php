@@ -112,7 +112,7 @@ function create_opportunity($ngo_id, $data)
 }
 
 // All opportunities posted by this NGO, newest first.
-// status is one of: open, draft
+// status is one of: open, draft, paused, closed (deleted ones are left out)
 function get_opportunities($id)
 {
     return get_opportunitiessearch($id);
@@ -123,7 +123,8 @@ function get_opportunities($id)
 // "applicants" and "new" are counted live from Applications;
 // "new" = applications still pending a decision.
 // Blocked volunteers are not counted.
-function get_opportunitiessearch($id, $keyword = '', $place = '')
+// $tab = '' (all except deleted) or 'deleted' (only deleted).
+function get_opportunitiessearch($id, $keyword = '', $place = '', $tab = '')
 {
     global $conn;
     $keyword = trim($keyword);
@@ -140,6 +141,9 @@ function get_opportunitiessearch($id, $keyword = '', $place = '')
             WHERE o.ngo_id = ?";
     $types  = "i";
     $params = [$id];
+
+    // Deleted ones only show in the Deleted tab
+    $sql .= $tab === 'deleted' ? " AND o.status = 'deleted'" : " AND o.status <> 'deleted'";
 
     if ($keyword !== '') {
         $sql .= " AND (o.title LIKE ? OR o.description LIKE ? OR d.duties LIKE ? OR d.needs LIKE ?)";
@@ -244,6 +248,137 @@ function publish_opportunity($id, $ngo_id)
     global $conn;
     $statement = $conn->prepare(
         "UPDATE Opportunities SET status = 'open' WHERE id = ? AND ngo_id = ? AND status = 'draft'"
+    );
+    $statement->bind_param("ii", $id, $ngo_id);
+    $statement->execute();
+    return $statement->affected_rows === 1;
+}
+
+// Read the Post form. Keys match the field names in opportunity_form().
+function read_opportunity_form()
+{
+    return [
+        'title'        => form_value($_POST, 'title'),
+        'location'     => form_value($_POST, 'location'),
+        'commitment'   => form_value($_POST, 'commitment'),
+        'needed'       => (int) form_value($_POST, 'needed'),
+        'deadline'     => form_value($_POST, 'deadline'),       // YYYY-MM-DD from the date picker
+        'overview'     => form_value($_POST, 'overview'),
+        'description'  => form_value($_POST, 'description'),    // "What will volunteers do?"
+        'requirements' => form_value($_POST, 'requirements'),
+        'status'       => form_value($_POST, 'save') === 'draft' ? 'draft' : 'open',
+    ];
+}
+
+// Check the Post form. Returns the first problem, or '' if it is fine.
+function check_opportunity($data)
+{
+    $deadline_ok = DateTime::createFromFormat('Y-m-d', $data['deadline']) !== false;
+
+    if ($data['title'] === '' || $data['description'] === '') {
+        return 'Please fill in the title and what volunteers will do.';
+    }
+    if (mb_strlen($data['title']) > 100) {
+        return 'The title can have up to 100 characters.';        // column holds 100
+    }
+    if (mb_strlen($data['location']) > 100) {
+        return 'The location can have up to 100 characters.';     // column holds 100
+    }
+    if (!in_array($data['commitment'], ['Weekends', 'Part-time', 'Remote', 'One-time'], true)) {
+        return 'Please choose a commitment from the list.';
+    }
+    if (mb_strlen($data['overview']) > 1000 || mb_strlen($data['description']) > 2000
+        || mb_strlen($data['requirements']) > 2000) {
+        return 'The overview can have up to 1000 characters, the tasks and requirements up to 2000 each.';
+    }
+    if ($data['needed'] < 1) {
+        return 'Please say how many volunteers you need (at least 1).';
+    }
+    if (!$deadline_ok) {
+        return 'Please pick an application deadline.';
+    }
+    if ($data['deadline'] < date('Y-m-d')) {
+        return 'The deadline cannot be in the past.';
+    }
+    return '';
+}
+
+// Save changes to a draft (only this NGO's own, only drafts).
+// $data['status'] is 'draft' (keep it a draft) or 'open' (publish it now).
+function update_draft($id, $ngo_id, $data)
+{
+    global $conn;
+
+    // Not theirs, or not a draft? Change nothing.
+    $old = get_opportunity($id);
+    if ($old === null || (int) $old['ngo_id'] !== (int) $ngo_id || $old['status'] !== 'draft') {
+        return false;
+    }
+
+    $conn->begin_transaction(); // both tables change, or neither does
+    try {
+        $statement = $conn->prepare(
+            "UPDATE Opportunities SET title = ?, description = ?, location = ?, deadline = ?, status = ?, commitment = ?
+             WHERE id = ? AND ngo_id = ? AND status = 'draft'"
+        );
+        $statement->bind_param(
+            "ssssssii",
+            $data['title'], $data['overview'], $data['location'], $data['deadline'],
+            $data['status'], $data['commitment'], $id, $ngo_id
+        );
+        $statement->execute();
+
+        $statement = $conn->prepare(
+            "UPDATE opportunities_dets SET venue = ?, hours = ?, needed = ?, deadline = ?, overview = ?, duties = ?, needs = ?
+             WHERE id = ?"
+        );
+        $statement->bind_param(
+            "ssissssi",
+            $data['location'], $data['commitment'], $data['needed'], $data['deadline'],
+            $data['overview'], $data['description'], $data['requirements'], $id
+        );
+        $statement->execute();
+
+        $conn->commit();
+        return true;
+    } catch (Throwable $error) {
+        $conn->rollback();
+        throw $error;
+    }
+}
+
+// Pause, close or reopen an opportunity (only this NGO's own).
+// Allowed moves: open -> paused/closed, paused -> open/closed, closed -> open.
+function set_opportunity_status($id, $ngo_id, $new)
+{
+    global $conn;
+    $moves = [
+        'paused' => ['open'],
+        'closed' => ['open', 'paused'],
+        'open'   => ['paused', 'closed'],
+    ];
+    if (!isset($moves[$new])) {
+        return false;
+    }
+    $from = $moves[$new];
+    // The list of allowed "from" statuses, as ?, ?
+    $marks = implode(', ', array_fill(0, count($from), '?'));
+    $statement = $conn->prepare(
+        "UPDATE Opportunities SET status = ? WHERE id = ? AND ngo_id = ? AND status IN ($marks)"
+    );
+    $statement->bind_param("sii" . str_repeat("s", count($from)), $new, $id, $ngo_id, ...$from);
+    $statement->execute();
+    return $statement->affected_rows === 1;
+}
+
+// "Delete" an opportunity: it is marked deleted, not removed,
+// so volunteers who applied keep their application (with a note).
+// Volunteers can't see it any more; the NGO finds it in the Deleted tab.
+function delete_opportunity($id, $ngo_id)
+{
+    global $conn;
+    $statement = $conn->prepare(
+        "UPDATE Opportunities SET status = 'deleted' WHERE id = ? AND ngo_id = ? AND status <> 'deleted'"
     );
     $statement->bind_param("ii", $id, $ngo_id);
     $statement->execute();
