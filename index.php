@@ -19,15 +19,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email    = trim($_POST['email'] ?? '');
     $password = (string) ($_POST['password'] ?? '');
 
-    $user = ($email !== '' && $password !== '') ? check_login($email, $password) : null;
+    if (login_locked()) {
+        // Too many wrong passwords lately: do not even check this one.
+        $error = 'Too many failed log in attempts. Please wait 15 minutes and try again.';
+    } else {
+        $user = ($email !== '' && $password !== '') ? check_login($email, $password) : null;
 
-    if ($user !== null) {
-        start_login($user);
-        header('Location: ' . home_page($user['role']));
-        exit;
+        if ($user !== null) {
+            start_login($user);       // also empties the session, so the failure count starts again
+            header('Location: ' . home_page($user['role']));
+            exit;
+        }
+        record_failure();             // count this failure towards the limit
+        // The same message for a wrong email and a wrong password, so nobody can find out which emails have accounts.
+        $error = 'Invalid email or password.';
     }
-    // The same message for a wrong email and a wrong password, so nobody can find out which emails have accounts.
-    $error = 'Invalid email or password.';
 }
 
 public_page_start('Log in', '', 'login');

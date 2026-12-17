@@ -39,27 +39,8 @@ function take_flash()
     return $flash;
 }
 
-// A secret code stored in the session. Every form carries it, and the page checks it when the
-// form comes back. A form sent from another website does not know the code, so it is refused.
-function csrf_token()
-{
-    if (empty($_SESSION['csrf'])) {
-        $_SESSION['csrf'] = bin2hex(random_bytes(32));
-    }
-    return $_SESSION['csrf'];
-}
-
-// The hidden field every POST form must contain.
-function csrf_field()
-{
-    return '<input type="hidden" name="csrf" value="' . e(csrf_token()) . '">';
-}
-
-// True when the form that just arrived carries the right code.
-function csrf_ok()
-{
-    return isset($_POST['csrf'], $_SESSION['csrf']) && hash_equals($_SESSION['csrf'], (string) $_POST['csrf']);
-}
+// csrf_token(), csrf_field() and csrf_ok() live in includes/common.php,
+// because the NGO pages use them too.
 
 // If something goes wrong that we did not plan for, show a calm page and keep the details
 // in the server log instead of showing them to the visitor.

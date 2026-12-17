@@ -375,7 +375,9 @@ foreach (['volunteer/index.php', 'volunteer/applications.php', 'volunteer/profil
 function post_opportunity($ngo, $title, $save, $deadline)
 {
     global $word;
+    $token = csrf_from($ngo->get('ngo/post.php')['body']);   // the NGO forms carry the secret code too
     $r = $ngo->post('ngo/post.php', [
+        'csrf' => $token,
         'title' => $title, 'location' => 'Accra', 'commitment' => 'Weekends', 'cause' => 'Environment', 'needed' => 3,
         'deadline' => $deadline, 'overview' => "Look after the $word colony.",
         'description' => "Water the plants\nFeed the animals\nClean the enclosure", 'requirements' => "Patience\nComfortable outdoors",
@@ -526,7 +528,8 @@ check('...with the availability and phone number from the form', has($r['body'],
 check('...and the volunteer text is escaped on the NGO page too', !has($r['body'], "<script>alert('x')</script>"));
 
 $app = (int) db_one("SELECT application_id FROM Applications WHERE opportunity_id = ? AND volunteer_id = ?", 'ii', $opp, $v1);
-$r   = $ngo->post("ngo/opportunity.php?id=$opp&applicant=$app", ['decision' => 'accepted']);
+$ngo_token = csrf_from($ngo->get("ngo/opportunity.php?id=$opp")['body']);   // the code the Accept form carries
+$r   = $ngo->post("ngo/opportunity.php?id=$opp&applicant=$app", ['csrf' => $ngo_token, 'decision' => 'accepted']);
 $ok  = has($r['body'], 'You accepted') && db_one("SELECT status FROM Applications WHERE application_id = ?", 'i', $app) === 'accepted';
 check('The NGO accepts the application', $ok, php_error_line($r['body']) ?: 'HTTP ' . $r['code']);
 if (!$ok) {
@@ -556,7 +559,7 @@ $token  = csrf_from($page['body']);
 $vol->post("volunteer/apply.php?id=$opp2", ['csrf' => $token] + $fields);
 $app2 = (int) db_one("SELECT application_id FROM Applications WHERE opportunity_id = ? AND volunteer_id = ?", 'ii', $opp2, $v1);
 check('A second application was sent', $app2 > 0);
-$ngo->post("ngo/opportunity.php?id=$opp2&applicant=$app2", ['decision' => 'rejected']);
+$ngo->post("ngo/opportunity.php?id=$opp2&applicant=$app2", ['csrf' => $ngo_token, 'decision' => 'rejected']);
 if (db_one("SELECT status FROM Applications WHERE application_id = ?", 'i', $app2) !== 'rejected') {
     db_run("UPDATE Applications SET status = 'rejected' WHERE application_id = ?", 'i', $app2);
 }

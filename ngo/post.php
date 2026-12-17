@@ -24,7 +24,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // The checks, in order. The first problem found is the one shown.
     // mb_strlen counts characters, not bytes, so "é" counts as one.
-    if ($data['title'] === '' || $data['description'] === '') {
+    if (!csrf_ok()) {
+        // No secret code, or the wrong one: maybe sent from another website. Save nothing.
+        $note = 'Your session expired. Please send the form again.';
+    } elseif ($data['title'] === '' || $data['description'] === '') {
         $note = 'Please fill in the title and what volunteers will do.';
     } elseif (mb_strlen($data['title']) > 100) {
         $note = 'The title can have up to 100 characters.';        // Opportunities.title is varchar(100)

@@ -3,7 +3,17 @@
 // Table names are written exactly as in msaada-2.sql: a Linux server treats
 // "Users" and "users" as two different tables.
 // Running it again is safe: if the NGO's email is already there, it stops and changes nothing.
-require_once 'database.php';
+//
+// Run it from the terminal only, in the project folder:
+//     /Applications/XAMPP/xamppfiles/bin/php seed.php
+// Opening it in a browser does nothing. Otherwise any visitor could create this NGO,
+// whose password (below) is written in this file for anyone on GitHub to read.
+if (PHP_SAPI !== 'cli') {   // PHP_SAPI is 'cli' in the terminal, something else under Apache
+    http_response_code(404);
+    exit;
+}
+
+require_once __DIR__ . '/database.php';   // __DIR__ = this file's folder, so it works from any folder
 
 $email = 'help@greenafrica.org';
 

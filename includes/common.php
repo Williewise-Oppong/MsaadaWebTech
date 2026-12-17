@@ -32,6 +32,31 @@ function start_session()
     session_start();
 }
 
+// ---------- CSRF protection (used by the volunteer and the NGO pages) ----------
+
+// A secret code stored in the session. Every form carries it, and the page checks it when the
+// form comes back. A form sent from another website does not know the code, so it is refused.
+function csrf_token()
+{
+    if (empty($_SESSION['csrf'])) {
+        $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf'];
+}
+
+// The hidden field every POST form must contain.
+function csrf_field()
+{
+    return '<input type="hidden" name="csrf" value="' . h(csrf_token()) . '">';
+}
+
+// True when the form that just arrived carries the right code.
+// hash_equals compares in constant time, so the code cannot be guessed by timing the answer.
+function csrf_ok()
+{
+    return isset($_POST['csrf'], $_SESSION['csrf']) && hash_equals($_SESSION['csrf'], (string) $_POST['csrf']);
+}
+
 // Where a logged-in person starts: volunteers on volunteer/index.php, NGOs on ngo/index.php.
 // $base is the way back to the project root ('' in the root, '../' inside a folder).
 function home_page($role, $base = '')

@@ -151,6 +151,7 @@ function draft_box($opportunity, $note = '')
 {
 ?>
     <form class="panebuttons" method="post" action="opportunity.php?id=<?php echo (int) $opportunity['id']; ?>">
+        <?php echo csrf_field(); // hidden secret code, checked in opportunity.php ?>
         <p class="bodytext">This is a draft. Volunteers cannot see it until you publish it.</p>
         <button class="btn" type="submit" name="action" value="publish">Publish opportunity</button>
     </form>
@@ -226,6 +227,7 @@ function decision_buttons($opportunity_id, $applicant_id)
 ?>
     <form class="panebuttons" method="post"
         action="opportunity.php?id=<?php echo (int) $opportunity_id; ?>&applicant=<?php echo (int) $applicant_id; ?>#applicants">
+        <?php echo csrf_field(); // hidden secret code, checked in opportunity.php ?>
         <button class="btn" type="submit" name="decision" value="accepted">Accept</button>
         <button class="btn btnoutline" type="submit" name="decision" value="rejected">Reject</button>
     </form>
@@ -328,6 +330,7 @@ function opportunity_form($v = [])
 {
 ?>
     <form class="formbox" method="post" action="post.php">
+        <?php echo csrf_field(); // hidden secret code, checked in post.php ?>
         <h2 class="formsection">The basics</h2>
         <?php
         field('Opportunity title', 'title', $v['title'] ?? '');

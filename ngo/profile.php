@@ -15,7 +15,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     ];
 
     // Same limits as the NGO sign-up form, so the database never refuses the save.
-    if ($p['org_name'] === '') {
+    if (!csrf_ok()) {
+        // No secret code, or the wrong one: maybe sent from another website. Save nothing.
+        $note = 'Your session expired. Please try again.';
+    } elseif ($p['org_name'] === '') {
         $note = 'Please enter your organisation name.';
     } elseif (mb_strlen($p['org_name']) > 100 || mb_strlen($p['location']) > 100) {
         $note = 'The organisation name and the location can have up to 100 characters.';   // both varchar(100)

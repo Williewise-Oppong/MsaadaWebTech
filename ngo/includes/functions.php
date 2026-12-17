@@ -3,6 +3,7 @@
 // Small helpers 
 // database queries and keep the same array keys, and every page keeps working.
 require_once __DIR__ . '/../../database.php'; // the main database.php in the project root
+require_once __DIR__ . '/../../includes/common.php'; // shared helpers, including csrf_field() and csrf_ok()
 // Make text safe to print inside HTML. Use it on every value from the database.
 function e($text)
 {

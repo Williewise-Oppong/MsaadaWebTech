@@ -64,6 +64,7 @@ function formprofile_page($id, $p, $note = '')
         echo '<p class="panenote" role="status">' . e($note) . '</p>';
     }
     echo '<form class="formbox" method="post" action="profile.php">';
+    echo csrf_field();   // hidden secret code, checked in profile.php
     field('Organisation name', 'org_name', $p['org_name']);
     textarea_field('Mission', 'mission', 4, $p['mission']);
     field('Location', 'location', $p['location']);

@@ -35,6 +35,41 @@ function check_login($email, $password)
     return null;
 }
 
+// ---------- Limiting log in attempts ----------
+// Without a limit, someone can guess passwords on an account forever.
+// Each failed log in is written down (as a time) in the visitor's session.
+// After 5 failures in 15 minutes, this browser cannot log in for 15 minutes, even with the right password.
+// Note: the session is tied to a cookie, so someone who deletes their cookies starts again from 0.
+// It stops casual guessing, not a determined attacker. (A database table would stop both.)
+
+const LOCK_SECONDS    = 900;   // 15 minutes: how long failures are remembered, and how long the lock lasts
+const MAX_LOGIN_FAILS = 5;     // wrong passwords allowed in that time
+
+// The times of this session's failed log ins in the last 15 minutes (older ones are forgotten).
+function recent_failures()
+{
+    $cutoff = time() - LOCK_SECONDS;
+    return array_values(array_filter($_SESSION['login_fails'] ?? [], function ($time) use ($cutoff) {
+        return $time > $cutoff;
+    }));
+}
+
+// True when this browser has failed too often recently.
+// It counts every email tried, including ones with no account, so it gives away nothing.
+function login_locked()
+{
+    return count(recent_failures()) >= MAX_LOGIN_FAILS;
+}
+
+// Write down one failed log in.
+function record_failure()
+{
+    $times   = recent_failures();
+    $times[] = time();
+    $_SESSION['login_fails'] = $times;
+}
+// (No "clear" function: a good log in runs start_login(), which empties the session anyway.)
+
 // Remember who logged in. Every page reads these two values from the session.
 // The session id is replaced first, so an id that was known before logging in is useless afterwards.
 function start_login($user)
