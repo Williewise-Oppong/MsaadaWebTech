@@ -1,0 +1,412 @@
+/* ==========================================================================
+   Msaada - volunteer.css
+   Styles that only the volunteer pages need. They sit on top of ../css/style.css
+   (lolo's stylesheet) and ../css/extra.css, and use the same variables.
+   CONTENTS
+    1. Opportunities page: heading, numbers, search, filters
+    2. Opportunity cards
+    3. Opportunity details
+    4. Apply form
+    5. My applications
+    6. Profile
+   @author King Kwabenna
+   ========================================================================== */
+
+/* ==========================================================================
+   1. OPPORTUNITIES PAGE
+   ========================================================================== */
+.welcome {
+    margin: -6px 0 22px;
+    color: var(--muted);
+}
+/* Three numbers: all applications, pending, accepted */
+.summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 0 0 32px;
+}
+.summaryitem {
+    display: flex;
+    flex-direction: column;
+    padding: 14px 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--white);
+    color: var(--text);
+    text-decoration: none;
+}
+.summaryitem:hover {
+    border-color: var(--line-dark);
+}
+.summarynum {
+    color: var(--green-dark);
+    font-family: var(--font-heading);
+    font-size: 34px;
+    font-weight: 600;
+    line-height: 1.1;
+}
+.summarylabel {
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* The chips and the sort box under the search pill */
+.filterbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 18px;
+    margin: 0 0 24px;
+}
+.filterextras {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+}
+.sortlabel {
+    font-size: 14px;
+    font-weight: 700;
+}
+.sortselect {
+    width: auto;
+    padding: 8px 38px 8px 14px;
+    border-radius: 999px;
+    font-size: 15px;
+}
+
+.resultshead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin: 0 0 14px;
+}
+.resultsline {
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 700;
+}
+/* While the list is being refreshed */
+.isloading {
+    opacity: 0.55;
+    transition: opacity 0.15s;
+}
+.emptystate {
+    padding: 38px 24px;
+    border: 1px dashed var(--line-dark);
+    border-radius: var(--radius);
+    text-align: center;
+}
+.emptystate .bodytext {
+    margin-right: auto;
+    margin-left: auto;
+}
+.pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 28px;
+}
+.pager .btn {
+    padding: 10px 20px;
+    font-size: 15px;
+}
+.pagerinfo {
+    color: var(--muted);
+    font-size: 15px;
+}
+
+/* ==========================================================================
+   2. OPPORTUNITY CARDS
+   .oppcard itself comes from style.css. These are the extra parts inside it.
+   ========================================================================== */
+.oppcard:hover {
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+.oppbody {
+    display: block;
+    flex: 1;
+    min-width: 0;
+}
+.opporg {
+    display: block;
+    margin-top: 4px;
+    font-size: 15px;
+    font-weight: 700;
+}
+.oppsummary {
+    display: block;
+    margin-top: 8px;
+    font-size: 15px;
+    line-height: 1.5;
+}
+.oppside {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    text-align: right;
+}
+.oppside .oppnew {
+    margin-top: 0;
+}
+/* "5 days left" turns amber when the deadline is close */
+.oppurgent {
+    color: var(--warn);
+}
+.oppmeta.inline {
+    display: inline;
+    margin: 0;
+}
+
+/* ==========================================================================
+   3. OPPORTUNITY DETAILS
+   ========================================================================== */
+.detailactions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 18px;
+    margin-top: 20px;
+}
+.applypanel .btn {
+    margin-top: 4px;
+}
+.morehead {
+    margin-top: 22px;
+}
+.morelist {
+    margin: 0;
+    padding-left: 22px;
+    line-height: 1.9;
+}
+
+/* ==========================================================================
+   4. APPLY FORM
+   ========================================================================== */
+.previewgap {
+    margin-top: 22px;
+}
+.previewcard .oppmeta + .oppmeta {
+    margin-top: 3px;
+}
+
+/* ==========================================================================
+   5. MY APPLICATIONS
+   ========================================================================== */
+.tabs {
+    margin: 0 0 24px;
+}
+.appcard {
+    align-items: flex-start;
+}
+.applink {
+    color: var(--text);
+    text-decoration: none;
+}
+.applink:hover {
+    color: var(--green-text);
+    text-decoration: underline;
+}
+/* Applied > In review > Decision */
+.steps {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 14px 0 6px;
+    padding: 0;
+    list-style: none;
+}
+.step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+}
+.step::before {
+    content: "";
+    flex: none;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--line-dark);
+    border-radius: 50%;
+    background: var(--white);
+}
+.step:not(:last-child)::after {
+    content: "";
+    width: 26px;
+    height: 2px;
+    margin: 0 10px 0 4px;
+    background: var(--line);
+}
+.stepdone {
+    color: var(--green-bold);
+}
+.stepdone::before {
+    border-color: var(--green);
+    background: var(--green);
+}
+.stepdone:not(:last-child)::after {
+    background: var(--green);
+}
+.stepnow {
+    color: var(--text);
+}
+.stepnow::before {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px var(--green-tint);
+}
+.stepmuted::before {
+    border-color: var(--line-dark);
+    background: var(--line-dark);
+}
+/* What to do after being accepted */
+.nextstep {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin: 14px 0 0;
+    padding: 12px 14px;
+    border: 1px solid #cfe9db;
+    border-radius: var(--radius-s);
+    background: var(--green-tint);
+    line-height: 1.5;
+}
+.nextstep .icon {
+    flex: none;
+    margin-top: 2px;
+    color: var(--green-dark);
+}
+.nextstep span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.withdraw summary {
+    list-style: none;
+    text-align: right;
+}
+.withdraw summary::-webkit-details-marker {
+    display: none;
+}
+.withdrawbox {
+    width: 230px;
+    margin-top: 10px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+    background: var(--white);
+    text-align: left;
+}
+.withdrawbox .oppmeta {
+    margin: 0 0 12px;
+}
+.btnsmall {
+    padding: 8px 16px;
+    font-size: 14px;
+    border-radius: 10px;
+}
+
+/* ==========================================================================
+   6. PROFILE
+   ========================================================================== */
+.stackbox {
+    width: 100%;
+}
+.stackgap {
+    height: 24px;
+}
+.skilllist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 24px;
+    padding: 0;
+    list-style: none;
+}
+.skilllist .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 5px 4px 13px;
+    font-size: 15px;
+}
+.inlineform {
+    display: inline;
+    margin: 0;
+}
+.tagremove {
+    width: 26px;
+    height: 26px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--green-bold);
+    font-size: 19px;
+    line-height: 1;
+    cursor: pointer;
+}
+.tagremove:hover {
+    background: var(--white);
+}
+.addskill {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+}
+.addskill .formgroup {
+    flex: 1 1 260px;
+    margin-bottom: 0;
+}
+.charcount {
+    text-align: right;
+}
+
+/* ==========================================================================
+   Small screens
+   ========================================================================== */
+@media (max-width: 800px) {
+    .appcard {
+        align-items: stretch;
+    }
+    .summary {
+        gap: 8px;
+    }
+    .summaryitem {
+        padding: 12px;
+    }
+    .oppcard {
+        flex-direction: column;
+    }
+    .oppside {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        text-align: left;
+    }
+    .withdraw summary {
+        text-align: left;
+    }
+    .filterbar {
+        margin-top: -4px;
+    }
+}
+
+/* On narrow phones the three steps wrap, so the lines between them are left out */
+@media (max-width: 520px) {
+    .steps {
+        gap: 6px 18px;
+    }
+    .step:not(:last-child)::after {
+        display: none;
+    }
+}
