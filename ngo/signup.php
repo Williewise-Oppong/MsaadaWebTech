@@ -8,7 +8,7 @@ require_once __DIR__ . '/../includes/accounts.php';       // also loads ../datab
 require_once __DIR__ . '/../includes/public_layout.php';
 
 // Already logged in? Nothing to sign up for.
-if (isset($_SESSION['user_id']) && in_array($_SESSION['role'] ?? null, [0, 1], true)) {
+if (isset($_SESSION['user_id']) && in_array($_SESSION['role'] ?? null, [0, 1, 2], true)) {
     header('Location: ' . home_page($_SESSION['role'], '../'));
     exit;
 }

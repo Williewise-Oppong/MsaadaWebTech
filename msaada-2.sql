@@ -231,6 +231,25 @@ INSERT INTO `Opportunity_Skills` (`opportunity_id`, `skill`) VALUES
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `Admin_History`
+-- One row per admin decision (status, Verified badge).
+-- The site makes this table itself if it is missing.
+--
+
+CREATE TABLE IF NOT EXISTS `Admin_History` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) NOT NULL,
+  `admin_id` int(11) NOT NULL,
+  `change_text` varchar(255) NOT NULL,
+  `reason` varchar(255) NOT NULL DEFAULT '',
+  `changed_at` datetime NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `user_id` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `Login_Attempts`
 -- One row per wrong password. Used to lock log in.
 -- The site makes this table itself if it is missing.
@@ -255,7 +274,11 @@ CREATE TABLE `Users` (
   `user_id` int(11) NOT NULL,
   `email` varchar(100) NOT NULL,
   `password` varchar(100) NOT NULL,
-  `role` int(11) DEFAULT NULL
+  `role` int(11) DEFAULT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'allowed',
+  `verified` tinyint(1) NOT NULL DEFAULT 0,
+  `note` text DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -283,6 +306,9 @@ INSERT INTO `Users` (`user_id`, `email`, `password`, `role`) VALUES
 (18, 'mahama.fixespipes@gmail.com', '$2y$10$9U1qBuAZ2ecyad6eShCYAuf.Wfl5ocYbI43fC8geIq9Jmhj5dsWgO', 0),
 (19, 'ekua.cooks@yahoo.com', '$2y$10$DMmP4YK7LXTI1TSRJ9Eq1u5xKZwdJ5ZVE5uSOdsUtwh6UBSLXDeBu', 0),
 (20, 'nurse.dzifa@outlook.com', '$2y$10$eWfKWzhT7Xd6NruKX.hAB.tdRwfukkRBOdiZmj3OD6T/2v5cpftdO', 0);
+
+-- The first NGOs start verified (all users start allowed)
+UPDATE `Users` SET `verified` = 1 WHERE `role` = 1;
 
 -- --------------------------------------------------------
 

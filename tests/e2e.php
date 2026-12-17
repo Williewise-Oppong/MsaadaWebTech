@@ -244,6 +244,7 @@ function clean_up()
     $conn->query("DELETE FROM Volunteer_Skills WHERE user_id IN ($users)");
     $conn->query("DELETE FROM Volunteer_Profiles WHERE id IN ($users)");
     $conn->query("DELETE FROM NGO_Profiles WHERE user_id IN ($users)");
+    $conn->query("DELETE FROM Admin_History WHERE user_id IN ($users)");
     $conn->query("DELETE FROM Users WHERE email IN ($marks)");
 }
 register_shutdown_function('clean_up');
@@ -399,6 +400,13 @@ check('The NGO can also save a draft and publish two more', $draft > 0 && $opp2 
 if ($opp > 0) {
     db_run("INSERT INTO Opportunity_Skills (opportunity_id, skill) VALUES (?, 'Gardening')", 'i', $opp);
 }
+
+// A new NGO starts pending, so volunteers can't see its posts yet.
+check('A new NGO starts as pending', db_one("SELECT status FROM Users WHERE user_id = ?", 'i', $ngo_id) === 'pending');
+$r = $vol->get('volunteer/index.php?keywords=' . urlencode($word));
+check('A pending NGO\'s opportunities are hidden from volunteers', has($r['body'], 'No opportunities match'));
+// An admin allows it (done here in the database)
+db_run("UPDATE Users SET status = 'allowed' WHERE user_id = ?", 'i', $ngo_id);
 
 // ---------------------------------------------------------------------------------------------
 section('6. A volunteer looks for an opportunity');

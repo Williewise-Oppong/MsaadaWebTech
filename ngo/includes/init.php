@@ -18,3 +18,6 @@ require_once __DIR__ . '/functions.php';   // helpers + database queries
 require_once __DIR__ . '/layout.php';      // header, footer, page start and end
 require_once __DIR__ . '/components.php';  // small reusable pieces (cards, buttons, rows)
 require_once __DIR__ . '/pages.php';       // one function per full page
+
+// Blocked by an admin while logged in? Log out now.
+kick_out_if_blocked($ngo_id, '../');

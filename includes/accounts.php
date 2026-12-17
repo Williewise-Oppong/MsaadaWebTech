@@ -3,10 +3,86 @@
 // Account work: log in, log in limit, password change, sign up, About numbers.
 // Table names match msaada-2.sql.
 //
+// Roles:    0 = volunteer, 1 = NGO, 2 = admin
+// Statuses: 'pending' (new NGO), 'allowed', 'blocked'
+//
 // @author King Kwabenna
 
 require_once __DIR__ . '/../database.php';   // $conn, app_setting(), h()
 require_once __DIR__ . '/common.php';
+
+// ---------- Database updates ----------
+
+// Add new tables and columns if they are missing.
+// So nobody has to re-import the database.
+function update_schema()
+{
+    global $conn;
+
+    // Wrong passwords (for the log in limit)
+    $conn->query(
+        "CREATE TABLE IF NOT EXISTS Login_Attempts (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            attempt_key CHAR(64) NOT NULL,
+            attempted_at DATETIME NOT NULL,
+            INDEX (attempt_key, attempted_at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
+    );
+
+    // Every admin decision, shown on the admin's user page
+    $conn->query(
+        "CREATE TABLE IF NOT EXISTS Admin_History (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            user_id INT NOT NULL,
+            admin_id INT NOT NULL,
+            change_text VARCHAR(255) NOT NULL,
+            reason VARCHAR(255) NOT NULL DEFAULT '',
+            changed_at DATETIME NOT NULL,
+            INDEX (user_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
+    );
+
+    // New columns in Users
+    $has_columns = $conn->query("SHOW COLUMNS FROM Users LIKE 'verified'")->num_rows > 0;
+    if (!$has_columns) {
+        $conn->query(
+            "ALTER TABLE Users
+                ADD COLUMN status VARCHAR(20) NOT NULL DEFAULT 'allowed',
+                ADD COLUMN verified TINYINT(1) NOT NULL DEFAULT 0,
+                ADD COLUMN note TEXT NULL,
+                ADD COLUMN created_at DATETIME NULL"
+        );
+        // NGOs that were already here count as confirmed
+        $conn->query("UPDATE Users SET verified = 1 WHERE role = 1");
+    }
+}
+update_schema();
+
+// ---------- Account status ----------
+
+// A user's status ('pending', 'allowed', 'blocked'), or '' if the user is gone.
+function user_status($id)
+{
+    global $conn;
+    $statement = $conn->prepare("SELECT status FROM Users WHERE user_id = ?");
+    $statement->bind_param("i", $id);
+    $statement->execute();
+    $row = $statement->get_result()->fetch_assoc();
+    return $row ? $row['status'] : '';
+}
+
+// Log out a user who was blocked or deleted while logged in.
+// $base is the way back to the project root ('../' inside a folder).
+function kick_out_if_blocked($id, $base)
+{
+    $status = user_status($id);
+    if ($status === 'blocked' || $status === '') {
+        $_SESSION = [];
+        session_destroy();
+        header('Location: ' . $base . 'index.php' . ($status === 'blocked' ? '?blocked=1' : ''));
+        exit;
+    }
+}
 
 // The hash of a password nobody knows. check_login() compares against it when the email does not
 // exist, so "wrong email" and "wrong password" take the same time to answer.
@@ -14,22 +90,22 @@ const NO_SUCH_USER_HASH = '$2y$10$n9scRPuHQ0BReGElUuvRLOwzdyZxZaQbi7lniBtZb76Vbt
 
 // ---------- Log in ----------
 
-// Checks an email and password. Returns the user (user_id, role) or null when they do not match.
+// Checks an email and password. Returns the user (user_id, role, status) or null when they do not match.
 function check_login($email, $password)
 {
     global $conn;
-    $statement = $conn->prepare("SELECT user_id, password, role FROM Users WHERE email = ?");
+    $statement = $conn->prepare("SELECT user_id, password, role, status FROM Users WHERE email = ?");
     $statement->bind_param("s", $email);
     $statement->execute();
     $user = $statement->get_result()->fetch_assoc();
 
     $matches = password_verify($password, $user ? $user['password'] : NO_SUCH_USER_HASH);
 
-    // Role 0 = volunteer, 1 = NGO. A missing or any other role cannot log in.
-    $role_is_known = $user && $user['role'] !== null && in_array((int) $user['role'], [0, 1], true);
+    // Role 0 = volunteer, 1 = NGO, 2 = admin. Any other role cannot log in.
+    $role_is_known = $user && $user['role'] !== null && in_array((int) $user['role'], [0, 1, 2], true);
 
     if ($matches && $role_is_known) {
-        return ['user_id' => (int) $user['user_id'], 'role' => (int) $user['role']];
+        return ['user_id' => (int) $user['user_id'], 'role' => (int) $user['role'], 'status' => $user['status']];
     }
     return null;
 }
@@ -40,20 +116,6 @@ function check_login($email, $password)
 const LOCK_MINUTES    = 15;   // how long the lock lasts
 const MAX_EMAIL_FAILS = 5;    // wrong tries allowed per email
 const MAX_IP_FAILS    = 20;   // wrong tries allowed per computer
-
-// Make the table if it is missing.
-function make_attempts_table()
-{
-    global $conn;
-    $conn->query(
-        "CREATE TABLE IF NOT EXISTS Login_Attempts (
-            id INT AUTO_INCREMENT PRIMARY KEY,
-            attempt_key CHAR(64) NOT NULL,
-            attempted_at DATETIME NOT NULL,
-            INDEX (attempt_key, attempted_at)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
-    );
-}
 
 // Two keys: one for the email, one for the computer.
 // Hashed, so no typed text is saved.
@@ -81,7 +143,6 @@ function recent_failures($key)
 // True if this email or computer is locked.
 function login_locked($email)
 {
-    make_attempts_table();
     [$email_key, $ip_key] = login_keys($email);
     return recent_failures($email_key) >= MAX_EMAIL_FAILS || recent_failures($ip_key) >= MAX_IP_FAILS;
 }
@@ -116,7 +177,7 @@ function start_login($user)
     session_regenerate_id(true);
     $_SESSION = [];
     $_SESSION['user_id'] = $user['user_id'];
-    $_SESSION['role']    = $user['role'];   // 0 = volunteer, 1 = NGO
+    $_SESSION['role']    = $user['role'];   // 0 = volunteer, 1 = NGO, 2 = admin
 }
 
 // ---------- Change password ----------
@@ -181,7 +242,7 @@ function create_volunteer_account($input)
 
     $conn->begin_transaction();
     try {
-        $statement = $conn->prepare("INSERT INTO Users (email, password, role) VALUES (?, ?, ?)");
+        $statement = $conn->prepare("INSERT INTO Users (email, password, role, created_at) VALUES (?, ?, ?, NOW())");
         $statement->bind_param("ssi", $input['email'], $hash, $role);
         $statement->execute();
         $user_id = $conn->insert_id;
@@ -254,7 +315,8 @@ function create_ngo_account($input)
 
     $conn->begin_transaction();
     try {
-        $statement = $conn->prepare("INSERT INTO Users (email, password, role) VALUES (?, ?, ?)");
+        // A new NGO starts as pending: volunteers see its posts after an admin allows it
+        $statement = $conn->prepare("INSERT INTO Users (email, password, role, status, created_at) VALUES (?, ?, ?, 'pending', NOW())");
         $statement->bind_param("ssi", $input['email'], $hash, $role);
         $statement->execute();
         $user_id = $conn->insert_id;
@@ -289,14 +351,16 @@ function create_ngo_account($input)
 // ---------- About page ----------
 
 // A few live numbers for the About page, counted from the database.
+// Only allowed users count (not pending or blocked).
 function site_numbers()
 {
     global $conn;
     $row = $conn->query(
         "SELECT
-            (SELECT COUNT(*) FROM NGO_Profiles) AS ngos,
-            (SELECT COUNT(*) FROM Volunteer_Profiles) AS volunteers,
-            (SELECT COUNT(*) FROM Opportunities WHERE status = 'open' AND deadline >= CURDATE()) AS open_opportunities,
+            (SELECT COUNT(*) FROM Users WHERE role = 1 AND status = 'allowed') AS ngos,
+            (SELECT COUNT(*) FROM Users WHERE role = 0 AND status = 'allowed') AS volunteers,
+            (SELECT COUNT(*) FROM Opportunities o JOIN Users u ON u.user_id = o.ngo_id
+              WHERE o.status = 'open' AND o.deadline >= CURDATE() AND u.status = 'allowed') AS open_opportunities,
             (SELECT COUNT(*) FROM Applications) AS applications,
             (SELECT COUNT(*) FROM Applications WHERE status = 'accepted') AS accepted"
     )->fetch_assoc();

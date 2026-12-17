@@ -122,6 +122,7 @@ function get_opportunities($id)
 // requirements) and/or place. Empty filters are ignored.
 // "applicants" and "new" are counted live from Applications;
 // "new" = applications still pending a decision.
+// Blocked volunteers are not counted.
 function get_opportunitiessearch($id, $keyword = '', $place = '')
 {
     global $conn;
@@ -130,8 +131,10 @@ function get_opportunitiessearch($id, $keyword = '', $place = '')
 
     $sql = "SELECT o.id, o.ngo_id, o.title, o.description, o.location, o.deadline,
                    o.status, o.posted, o.commitment,
-                   (SELECT COUNT(*) FROM Applications a WHERE a.opportunity_id = o.id) AS applicants,
-                   (SELECT COUNT(*) FROM Applications a WHERE a.opportunity_id = o.id AND a.status = 'pending') AS `new`
+                   (SELECT COUNT(*) FROM Applications a JOIN Users vu ON vu.user_id = a.volunteer_id
+                     WHERE a.opportunity_id = o.id AND vu.status <> 'blocked') AS applicants,
+                   (SELECT COUNT(*) FROM Applications a JOIN Users vu ON vu.user_id = a.volunteer_id
+                     WHERE a.opportunity_id = o.id AND a.status = 'pending' AND vu.status <> 'blocked') AS `new`
             FROM Opportunities o
             LEFT JOIN opportunities_dets d ON d.id = o.id
             WHERE o.ngo_id = ?";
@@ -177,6 +180,7 @@ function get_opportunity($id)
 }
 
 // Everyone who applied to one opportunity, newest first.
+// Blocked volunteers are hidden.
 // status is one of: pending, accepted, rejected
 // Applications has no date column, so "applied" is left empty.
 function get_applicants($opportunity_id)
@@ -189,7 +193,8 @@ function get_applicants($opportunity_id)
                    FROM Volunteer_Skills s WHERE s.user_id = p.id) AS skills
          FROM Applications a
          JOIN Volunteer_Profiles p ON p.id = a.volunteer_id
-         WHERE a.opportunity_id = ?
+         JOIN Users vu ON vu.user_id = a.volunteer_id
+         WHERE a.opportunity_id = ? AND vu.status <> 'blocked'
          ORDER BY a.application_id DESC"
     );
     $statement->bind_param("i", $opportunity_id);

@@ -32,3 +32,10 @@ require_once __DIR__ . '/components.php';  // small reusable pieces (cards, butt
 require_once __DIR__ . '/pages.php';       // one function per full page
 
 use_friendly_errors();                     // a calm error page instead of a PHP error dump
+
+// Blocked by an admin while logged in? Log out now.
+if (isset($_GET['partial']) && user_status($volunteer_id) === 'blocked') {
+    http_response_code(401);   // live search: volunteer.js sends them to the log in page
+    exit;
+}
+kick_out_if_blocked($volunteer_id, '../');

@@ -6,7 +6,7 @@ require_once __DIR__ . '/includes/accounts.php';
 require_once __DIR__ . '/includes/public_layout.php';
 
 // Already logged in? Go to your dashboard.
-if (isset($_SESSION['user_id']) && in_array($_SESSION['role'] ?? null, [0, 1], true)) {
+if (isset($_SESSION['user_id']) && in_array($_SESSION['role'] ?? null, [0, 1, 2], true)) {
     header('Location: ' . home_page($_SESSION['role']));
     exit;
 }
@@ -28,16 +28,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $user = ($email !== '' && $password !== '') ? check_login($email, $password) : null;
 
-        if ($user !== null) {
+        if ($user !== null && $user['status'] === 'blocked') {
+            // Right password, but blocked by an admin
+            audit('blocked user tried to log in: ' . $who);
+            $error = 'Your account has been blocked. Please contact the Msaada team.';
+        } elseif ($user !== null) {
             clear_failures($email);   // forget wrong tries
             start_login($user);
             header('Location: ' . home_page($user['role']));
             exit;
+        } else {
+            record_failure($email);   // count this wrong try
+            audit('failed log in for ' . $who);
+            // Same message for wrong email or password, so emails stay secret.
+            $error = 'Invalid email or password.';
         }
-        record_failure($email);       // count this wrong try
-        audit('failed log in for ' . $who);
-        // Same message for wrong email or password, so emails stay secret.
-        $error = 'Invalid email or password.';
     }
 }
 
@@ -64,6 +69,9 @@ public_page_start('Log in', '', 'login');
             notice('success', 'Your account is ready. Log in to get started.');
         } elseif (isset($_GET['loggedout'])) {
             notice('info', 'You have been logged out.');
+        } elseif (isset($_GET['blocked'])) {
+            // Sent here because an admin blocked the account
+            notice('error', 'Your account has been blocked. Please contact the Msaada team.');
         }
         ?>
 

@@ -39,7 +39,7 @@ function demo_accounts_box()
 function public_header($base, $current = '')
 {
     $role = isset($_SESSION['user_id']) ? ($_SESSION['role'] ?? null) : null;
-    $logged_in = ($role === 0 || $role === 1);
+    $logged_in = in_array($role, [0, 1, 2], true);   // volunteer, NGO or admin
     ?>
     <header class="header">
         <a class="logo" href="<?php echo h($base); ?>index.php">Msaada</a>

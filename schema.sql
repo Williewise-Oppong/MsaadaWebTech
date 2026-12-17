@@ -111,6 +111,25 @@ CREATE TABLE `Opportunity_Skills` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `Admin_History`
+-- One row per admin decision (status, Verified badge).
+-- The site makes this table itself if it is missing.
+--
+
+CREATE TABLE IF NOT EXISTS `Admin_History` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) NOT NULL,
+  `admin_id` int(11) NOT NULL,
+  `change_text` varchar(255) NOT NULL,
+  `reason` varchar(255) NOT NULL DEFAULT '',
+  `changed_at` datetime NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `user_id` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `Login_Attempts`
 -- One row per wrong password. Used to lock log in.
 -- The site makes this table itself if it is missing.
@@ -135,7 +154,11 @@ CREATE TABLE `Users` (
   `user_id` int(11) NOT NULL,
   `email` varchar(100) NOT NULL,
   `password` varchar(100) NOT NULL,
-  `role` int(11) DEFAULT NULL
+  `role` int(11) DEFAULT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'allowed',
+  `verified` tinyint(1) NOT NULL DEFAULT 0,
+  `note` text DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------

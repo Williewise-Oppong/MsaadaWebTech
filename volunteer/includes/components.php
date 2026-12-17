@@ -355,6 +355,10 @@ function opportunity_skills($opportunity, $has_skills)
 function organisation_section($opportunity, $more)
 {
     echo '<section class="section"><h2 class="sectiontitle">About ' . e($opportunity['org_name']) . '</h2>';
+    // Badge for NGOs an admin has checked
+    if ((int) $opportunity['verified'] === 1) {
+        echo '<p><span class="tag">Verified by Msaada</span></p>';
+    }
     if ($opportunity['mission']) {
         echo '<p class="bodytext">' . e($opportunity['mission']) . '</p>';
     }
@@ -469,17 +473,25 @@ function withdraw_form($application)
 function application_card($application)
 {
     $place = place_text($application['location'], $application['commitment']);
+    $gone  = $application['ngo_status'] !== 'allowed';   // NGO blocked (or back to pending)
     ?>
     <article class="oppcard appcard">
         <div class="oppbody">
-            <a class="oppname applink" href="opportunity.php?id=<?php echo (int) $application['opportunity_id']; ?>"><?php echo e($application['title']); ?></a>
-            <span class="opporg"><?php echo e($application['org_name']); ?></span>
+            <?php if ($gone) { ?>
+                <!-- No link: the opportunity page can't be opened any more -->
+                <span class="oppname"><?php echo e($application['title']); ?></span>
+                <span class="opporg"><?php echo e($application['org_name']); ?></span>
+                <span class="oppmeta">This organisation is no longer on Msaada.</span>
+            <?php } else { ?>
+                <a class="oppname applink" href="opportunity.php?id=<?php echo (int) $application['opportunity_id']; ?>"><?php echo e($application['title']); ?></a>
+                <span class="opporg"><?php echo e($application['org_name']); ?></span>
+            <?php } ?>
             <span class="oppmeta"><?php echo e($place); ?></span>
             <?php application_steps($application['status']); ?>
             <?php if (trim((string) $application['message']) !== '') { ?>
                 <span class="oppmeta">Your message: <?php echo e(excerpt($application['message'], 120)); ?></span>
             <?php } ?>
-            <?php if ($application['status'] === 'accepted') { ?>
+            <?php if ($application['status'] === 'accepted' && !$gone) { ?>
                 <p class="nextstep">
                     <?php echo icon('mail'); ?>
                     <span><strong>You were accepted.</strong> Get in touch with <?php echo e($application['org_name']); ?> at

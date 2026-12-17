@@ -12,6 +12,11 @@ function formopportunities_page($id, $keywords = '', $place = '')
     search_bar($keywords, $place);
     echo '<div class="listcolumn">';
     page_head('Your opportunities', 'Post an opportunity', 'post.php');
+    // Not approved yet? Say so.
+    if (user_status($id) === 'pending') {
+        echo '<p class="panenote" role="status">Your organisation is waiting for approval. '
+            . 'Volunteers can\'t see your opportunities yet.</p>';
+    }
     opportunity_list($opportunities);
     echo '</div>';
     formpage_end();

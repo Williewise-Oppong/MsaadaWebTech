@@ -285,10 +285,12 @@ function search_opportunities($volunteer_id, $filters, $per_page = 10)
 
     $from = "FROM Opportunities o
              JOIN NGO_Profiles n ON n.user_id = o.ngo_id
+             JOIN Users nu ON nu.user_id = o.ngo_id
              LEFT JOIN opportunities_dets d ON d.id = o.id";
 
     // The WHERE part is built once and used for both the count and the list.
-    $where  = "o.status = 'open' AND (o.deadline IS NULL OR o.deadline >= CURDATE())";
+    // Only allowed NGOs (not pending or blocked).
+    $where  = "o.status = 'open' AND (o.deadline IS NULL OR o.deadline >= CURDATE()) AND nu.status = 'allowed'";
     $types  = '';
     $params = [];
 
@@ -372,7 +374,7 @@ function search_opportunities($volunteer_id, $filters, $per_page = 10)
 }
 
 // One opportunity with everything the details page needs, or null when it does not exist
-// or is a draft the volunteer has no business seeing.
+// or is a draft, or its NGO is not allowed (pending or blocked).
 // Adds: is_open (can this volunteer apply?), why_closed, skills, my_application_id, my_status.
 function get_opportunity($id, $volunteer_id)
 {
@@ -381,13 +383,14 @@ function get_opportunity($id, $volunteer_id)
         "SELECT o.id, o.ngo_id, o.title, o.description, o.location, o.deadline, o.status, o.posted, o.commitment,
                 DATEDIFF(o.deadline, CURDATE()) AS days_left,
                 d.venue, d.hours, d.needed, d.overview, d.duties, d.needs,
-                n.org_name, n.mission, n.location AS org_location, n.focus_area, n.company_size,
+                n.org_name, n.mission, n.location AS org_location, n.focus_area, n.company_size, nu.verified,
                 a.application_id AS my_application_id, COALESCE(a.status, 'pending') AS my_status
          FROM Opportunities o
          JOIN NGO_Profiles n ON n.user_id = o.ngo_id
+         JOIN Users nu ON nu.user_id = o.ngo_id
          LEFT JOIN opportunities_dets d ON d.id = o.id
          LEFT JOIN Applications a ON a.opportunity_id = o.id AND a.volunteer_id = ?
-         WHERE o.id = ?
+         WHERE o.id = ? AND nu.status = 'allowed'
            AND (o.status IN ('open', 'paused', 'closed') OR a.application_id IS NOT NULL)
          ORDER BY a.application_id DESC
          LIMIT 1"
@@ -467,9 +470,10 @@ function apply_to_opportunity($volunteer_id, $opportunity_id, $data)
     try {
         // FOR UPDATE locks this opportunity's row until we commit, so the checks below stay true.
         $statement = $conn->prepare(
-            "SELECT o.status, o.deadline, DATEDIFF(o.deadline, CURDATE()) AS days_left, n.org_name
+            "SELECT o.status, o.deadline, DATEDIFF(o.deadline, CURDATE()) AS days_left, n.org_name, nu.status AS ngo_status
              FROM Opportunities o
              JOIN NGO_Profiles n ON n.user_id = o.ngo_id
+             JOIN Users nu ON nu.user_id = o.ngo_id
              WHERE o.id = ?
              FOR UPDATE"
         );
@@ -479,7 +483,8 @@ function apply_to_opportunity($volunteer_id, $opportunity_id, $data)
 
         if ($opp === null) {
             $error = 'That opportunity does not exist.';
-        } elseif ($opp['status'] !== 'open' || ($opp['deadline'] !== null && (int) $opp['days_left'] < 0)) {
+        } elseif ($opp['status'] !== 'open' || $opp['ngo_status'] !== 'allowed'
+            || ($opp['deadline'] !== null && (int) $opp['days_left'] < 0)) {
             $error = 'This opportunity is no longer taking applications.';
         } else {
             $org = $opp['org_name'];
@@ -544,7 +549,7 @@ function get_my_applications($volunteer_id, $status = '')
     global $conn;
     $sql = "SELECT a.application_id, COALESCE(a.status, 'pending') AS status, a.message, a.experience, a.availability, a.phone,
                    o.id AS opportunity_id, o.title, o.location, o.commitment, o.deadline, o.status AS opportunity_status,
-                   n.org_name, u.email AS ngo_email
+                   n.org_name, u.email AS ngo_email, u.status AS ngo_status
             FROM Applications a
             JOIN Opportunities o ON o.id = a.opportunity_id
             JOIN NGO_Profiles n ON n.user_id = o.ngo_id

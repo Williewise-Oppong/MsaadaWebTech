@@ -3,7 +3,7 @@
 -- Run schema.sql first (it creates empty tables), then run this file.
 --
 -- Rows per table:
---   Users 20 (ids 1-10 are NGOs, ids 11-20 are volunteers)
+--   Users 21 (ids 1-10 are NGOs, ids 11-20 are volunteers, id 21 is the admin)
 --   NGO_Profiles 10, Volunteer_Profiles 10 (one per user of that role)
 --   Volunteer_Skills 20, Opportunities 20, opportunities_dets 20,
 --   Opportunity_Skills 20, Applications 20
@@ -37,11 +37,12 @@
 --   18  mahama.fixespipes@gmail.com         mahama123
 --   19  ekua.cooks@yahoo.com                ekua123
 --   20  nurse.dzifa@outlook.com             dzifa123
+--   21  admin@msaada.org.gh                 msaadaadmin123   (admin)
 
 USE `msaada`;
 
 -- ---------- Users ----------
--- role: 1 = NGO, 0 = volunteer
+-- role: 1 = NGO, 0 = volunteer, 2 = admin
 INSERT INTO `Users` (`email`, `password`, `role`) VALUES
 ('readwithus@littlereaders.org.gh',     '$2y$10$ZI7TYcF13VHbM71Bc9FzduWxTN8f29pCuXUQq5.ClqqoKJPwKo2ay',     1), -- id 1
 ('digdeep@wellsofhope.org.gh',          '$2y$10$Ul1R1b0VEN6PD.8XQZJeIuSbp6A8izTdi9QodvlyNh4SbkYXkpj0W',       1), -- id 2
@@ -62,7 +63,11 @@ INSERT INTO `Users` (`email`, `password`, `role`) VALUES
 ('esinam.snaps@gmail.com',              '$2y$10$EKGObiVTMSax2CdRJxke7.LkBuBmY4efU0dceEQTRXifMSr22enJK',  0), -- id 17
 ('mahama.fixespipes@gmail.com',         '$2y$10$9U1qBuAZ2ecyad6eShCYAuf.Wfl5ocYbI43fC8geIq9Jmhj5dsWgO',  0), -- id 18
 ('ekua.cooks@yahoo.com',                '$2y$10$DMmP4YK7LXTI1TSRJ9Eq1u5xKZwdJ5ZVE5uSOdsUtwh6UBSLXDeBu',    0), -- id 19
-('nurse.dzifa@outlook.com',             '$2y$10$eWfKWzhT7Xd6NruKX.hAB.tdRwfukkRBOdiZmj3OD6T/2v5cpftdO',   0); -- id 20
+('nurse.dzifa@outlook.com',             '$2y$10$eWfKWzhT7Xd6NruKX.hAB.tdRwfukkRBOdiZmj3OD6T/2v5cpftdO',   0), -- id 20
+('admin@msaada.org.gh',                 '$2y$10$7R9LnG/8eTVLIr3saeHOrOHsz5WGP72D/nmhiRnnkt9tpYcPzU9oq',   2); -- id 21
+
+-- The first NGOs start verified (all users start allowed)
+UPDATE `Users` SET `verified` = 1 WHERE `role` = 1;
 
 -- ---------- NGO_Profiles (users 1-10) ----------
 -- focus_area uses the same causes as the post form: Education, Health, Environment, Community

@@ -81,11 +81,12 @@ function csrf_ok()
     return isset($_POST['csrf'], $_SESSION['csrf']) && hash_equals($_SESSION['csrf'], (string) $_POST['csrf']);
 }
 
-// Where a logged-in person starts: volunteers on volunteer/index.php, NGOs on ngo/index.php.
+// Where a logged-in person starts: their volunteer, NGO or admin home page.
 // $base is the way back to the project root ('' in the root, '../' inside a folder).
 function home_page($role, $base = '')
 {
-    return $base . ((int) $role === 1 ? 'ngo/index.php' : 'volunteer/index.php');
+    $pages = [0 => 'volunteer/index.php', 1 => 'ngo/index.php', 2 => 'admin/index.php'];
+    return $base . ($pages[(int) $role] ?? 'volunteer/index.php');
 }
 
 // How many characters a piece of text has (not bytes), so "é" counts as one.
