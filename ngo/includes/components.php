@@ -145,6 +145,21 @@ function opportunity_head($opportunity)
 <?php
 }
 
+// Shown under the title of a draft: says volunteers cannot see it yet, with a Publish button.
+// $note is an optional message, such as why publishing did not work.
+function draft_box($opportunity, $note = '')
+{
+?>
+    <form class="panebuttons" method="post" action="opportunity.php?id=<?php echo (int) $opportunity['id']; ?>">
+        <p class="bodytext">This is a draft. Volunteers cannot see it until you publish it.</p>
+        <button class="btn" type="submit" name="action" value="publish">Publish opportunity</button>
+    </form>
+    <?php if ($note !== '') { ?>
+        <p class="panenote" role="status"><?php echo e($note); ?></p>
+    <?php } ?>
+<?php
+}
+
 // The "Opportunity details" section: four icon rows.
 function opportunity_info($opportunity)
 {
@@ -319,12 +334,12 @@ function opportunity_form($v = [])
         echo '<div class="formrow">';
         field('Location', 'location', $v['location'] ?? '');
         select_field('Commitment', 'commitment', ['Weekends', 'Part-time', 'Remote', 'One-time'], $v['commitment'] ?? '');
+        // No "Cause" dropdown: the database has no column for it, so it was never saved.
         echo '</div><div class="formrow">';
-        select_field('Cause', 'cause', ['Education', 'Health', 'Environment', 'Community'], $v['cause'] ?? '');
         // 'needed' is a number; show nothing instead of 0 on a fresh form
         field('Volunteers needed', 'needed', empty($v['needed']) ? '' : $v['needed'], 'number');
-        echo '</div>';
         field('Application deadline', 'deadline', $v['deadline'] ?? '', 'date');
+        echo '</div>';
         ?>
 
         <h2 class="formsection">The details</h2>

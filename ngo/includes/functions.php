@@ -230,6 +230,19 @@ function set_application_status($opportunity_id, $application_id, $decision)
     return $statement->affected_rows >= 0;
 }
 
+// Turn a draft into an open opportunity, so volunteers can see it.
+// Only touches this NGO's own drafts. Returns true when one row changed.
+function publish_opportunity($id, $ngo_id)
+{
+    global $conn;
+    $statement = $conn->prepare(
+        "UPDATE Opportunities SET status = 'open' WHERE id = ? AND ngo_id = ? AND status = 'draft'"
+    );
+    $statement->bind_param("ii", $id, $ngo_id);
+    $statement->execute();
+    return $statement->affected_rows === 1;
+}
+
 // Pick one applicant out of a list by id. If no id is given, return the first one.
 function pick_applicant($applicants, $id)
 {

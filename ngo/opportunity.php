@@ -9,7 +9,20 @@ if ($opportunity === null) {
 }
 
 $applicant_id = (int) ($_GET['applicant'] ?? 0);
-$note = '';
+$note     = '';
+$top_note = isset($_GET['published']) ? 'Published. Volunteers can now see and apply for this opportunity.' : '';
+
+// When Publish is pressed on a draft, make it open.
+if (($_POST['action'] ?? '') === 'publish') {
+    // Both dates are YYYY-MM-DD, so comparing them as text compares the dates.
+    if ($opportunity['deadline'] !== null && $opportunity['deadline'] < date('Y-m-d')) {
+        $top_note = 'The deadline of this draft has already passed, so it cannot be published.';
+    } elseif (publish_opportunity($opportunity['id'], $ngo_id)) {
+        // Reload the page, so a refresh does not send the form again.
+        header('Location: opportunity.php?id=' . (int) $opportunity['id'] . '&published=1');
+        exit;
+    }
+}
 
 // When Accept or Reject is pressed, save the decision for this applicant.
 // get_opportunity() above already checked this opportunity belongs to this NGO.
@@ -22,4 +35,4 @@ if (in_array($decision, ['accepted', 'rejected'], true) && $applicant_id > 0) {
     }
 }
 
-formopportunity_page($opportunity, $applicant_id, $note);
+formopportunity_page($opportunity, $applicant_id, $note, $top_note);

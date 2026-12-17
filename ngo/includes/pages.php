@@ -19,13 +19,19 @@ function formopportunities_page($id, $keywords = '', $place = '')
 
 // One opportunity: its details first, then the applicants below.
 // $applicant_id is the person whose details are open (0 = the first one).
-function formopportunity_page($opportunity, $applicant_id = 0, $note = '')
+// $note goes in the applicant panel, $top_note under the title (about publishing).
+function formopportunity_page($opportunity, $applicant_id = 0, $note = '', $top_note = '')
 {
     $applicants = get_applicants($opportunity['id']);
     $selected   = pick_applicant($applicants, $applicant_id);
 
     formpage_start($opportunity['title'], 'opportunities', $opportunity['ngo_id']);
     opportunity_head($opportunity);
+    if ($opportunity['status'] === 'draft') {
+        draft_box($opportunity, $top_note);          // draft: explain + Publish button
+    } elseif ($top_note !== '') {
+        echo '<p class="panenote" role="status">' . e($top_note) . '</p>';   // e.g. "Published."
+    }
     band();
     opportunity_info($opportunity);
     band();

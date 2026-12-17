@@ -17,7 +17,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'overview'     => trim($_POST['overview'] ?? ''),
         'description'  => trim($_POST['description'] ?? ''),  // "What will volunteers do?"
         'requirements' => trim($_POST['requirements'] ?? ''),
-        'cause'        => $_POST['cause'] ?? '',              // only used to refill the form
         'status'       => (($_POST['save'] ?? '') === 'draft') ? 'draft' : 'open',
     ];
 
