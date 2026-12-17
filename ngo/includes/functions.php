@@ -1,9 +1,12 @@
 <?php
 // functions.php
-// Small helpers 
-// database queries and keep the same array keys, and every page keeps working.
-require_once __DIR__ . '/../../database.php'; // the main database.php in the project root
-require_once __DIR__ . '/../../includes/common.php'; // shared helpers, including csrf_field() and csrf_ok()
+// Helpers and all database queries for the NGO pages.
+// Pages call these and never write SQL.
+
+require_once __DIR__ . '/../../database.php';          // $conn
+require_once __DIR__ . '/../../includes/common.php';   // shared helpers
+require_once __DIR__ . '/../../includes/accounts.php'; // password change, NGO dropdown lists
+
 // Make text safe to print inside HTML. Use it on every value from the database.
 function e($text)
 {
@@ -214,15 +217,14 @@ function get_applicants($opportunity_id)
 
 }
 
-// Save Accept / Reject for one application. Only touches an application
-// that belongs to this opportunity. $decision is 'accepted' or 'rejected'.
+// Save Accept or Reject for one application.
 function set_application_status($opportunity_id, $application_id, $decision)
 {
     global $conn;
     if (!in_array($decision, ['accepted', 'rejected'], true)) {
         return false;
     }
-    // The opportunity_id check stops an NGO changing an application on someone else's opportunity.
+    // Only if it belongs to this opportunity
     $statement = $conn->prepare(
         "UPDATE Applications SET status = ? WHERE application_id = ? AND opportunity_id = ?"
     );
@@ -231,8 +233,7 @@ function set_application_status($opportunity_id, $application_id, $decision)
     return $statement->affected_rows >= 0;
 }
 
-// Turn a draft into an open opportunity, so volunteers can see it.
-// Only touches this NGO's own drafts. Returns true when one row changed.
+// Publish a draft (only this NGO's own).
 function publish_opportunity($id, $ngo_id)
 {
     global $conn;

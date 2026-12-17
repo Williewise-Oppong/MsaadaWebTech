@@ -1,10 +1,7 @@
-# .htaccess - rules Apache reads for this folder and every folder inside it.
+# .htaccess - Apache rules for this folder.
 #
-# Refuse to send any .sql file to a browser.
-# sampledata.sql, msaada-2.sql, schema.sql and setup/demo_accounts.sql hold emails,
-# password hashes and (in sampledata.sql) plain-text passwords. They are for importing
-# into phpMyAdmin, never for visitors, so Apache answers "403 Forbidden" instead.
-# The files stay in the project (and in Git), so the team can still import them.
+# Block .sql files: they hold emails and passwords.
+# They can still be imported in phpMyAdmin.
 <FilesMatch "\.sql$">
     Require all denied
 </FilesMatch>

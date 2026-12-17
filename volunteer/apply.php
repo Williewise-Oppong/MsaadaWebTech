@@ -12,13 +12,13 @@ if ($opportunity === null) {
     exit;
 }
 
-// Already applied, or no longer open: go back to the details page, which explains why.
+// Already applied, or closed: back to the details page.
 if ($opportunity['my_application_id'] !== null || !$opportunity['is_open']) {
     header('Location: opportunity.php?id=' . $opportunity_id);
     exit;
 }
 
-// What the form starts with: the phone number from the profile, the rest empty.
+// Form values: phone from the profile, the rest empty.
 $volunteer = get_volunteer($volunteer_id);
 $values = [
     'phone'        => $volunteer['phone'],
@@ -28,14 +28,14 @@ $values = [
 ];
 $error = '';
 
-// When the form is sent, read what was typed, check it, and save it.
+// Form sent: read, check, save.
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // Each $_POST key matches the name="" of a field in apply_page().
+    // Keys match the field names in apply_page().
     $values = [
-        'phone'        => trim($_POST['phone'] ?? ''),
-        'availability' => trim($_POST['availability'] ?? ''),
-        'experience'   => trim($_POST['experience'] ?? ''),
-        'message'      => trim($_POST['message'] ?? ''),
+        'phone'        => form_value($_POST, 'phone'),
+        'availability' => form_value($_POST, 'availability'),
+        'experience'   => form_value($_POST, 'experience'),
+        'message'      => form_value($_POST, 'message'),
     ];
 
     if (!csrf_ok()) {
@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $result = apply_to_opportunity($volunteer_id, $opportunity_id, $values);
         if ($result['ok']) {
             flash('success', 'Your application was sent to ' . $result['org'] . '. You will see their answer here.');
-            // Go to another page, so a refresh does not send the application twice.
+            // Go to another page, so a refresh can't apply twice.
             header('Location: applications.php');
             exit;
         }

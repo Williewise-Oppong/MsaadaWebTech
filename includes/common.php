@@ -1,7 +1,7 @@
 <?php
 // includes/common.php
-// Small helpers shared by the public pages (log in, sign up, About) and the volunteer pages.
-// Nothing in here talks to the database.
+// Small helpers used by every page.
+// No database work in here.
 //
 // @author King Kwabenna
 
@@ -32,10 +32,35 @@ function start_session()
     session_start();
 }
 
-// ---------- CSRF protection (used by the volunteer and the NGO pages) ----------
+// ---------- Reading forms ----------
 
-// A secret code stored in the session. Every form carries it, and the page checks it when the
-// form comes back. A form sent from another website does not know the code, so it is refused.
+// Get one form value as text. A list counts as empty.
+// $trim = false keeps spaces (for passwords).
+// Example: form_value($_POST, 'email')
+function form_value($source, $name, $trim = true)
+{
+    $value = $source[$name] ?? '';
+    if (!is_string($value)) {
+        return '';
+    }
+    return $trim ? trim($value) : $value;
+}
+
+// ---------- Security log ----------
+
+// Write one line to the server log (xamppfiles/logs/php_error_log).
+// Example: audit('failed log in for ama@x.com');
+function audit($message)
+{
+    $ip = $_SERVER['REMOTE_ADDR'] ?? 'terminal';
+    // Remove line breaks, so nobody can fake log lines
+    error_log('Msaada audit: ' . preg_replace('/[\r\n\t]+/', ' ', $message) . ' (ip ' . $ip . ')');
+}
+
+// ---------- CSRF protection ----------
+
+// A secret code kept in the session.
+// Forms from other websites don't know it, so they are refused.
 function csrf_token()
 {
     if (empty($_SESSION['csrf'])) {
@@ -44,14 +69,13 @@ function csrf_token()
     return $_SESSION['csrf'];
 }
 
-// The hidden field every POST form must contain.
+// The hidden field every form needs.
 function csrf_field()
 {
     return '<input type="hidden" name="csrf" value="' . h(csrf_token()) . '">';
 }
 
-// True when the form that just arrived carries the right code.
-// hash_equals compares in constant time, so the code cannot be guessed by timing the answer.
+// True if the form sent the right code.
 function csrf_ok()
 {
     return isset($_POST['csrf'], $_SESSION['csrf']) && hash_equals($_SESSION['csrf'], (string) $_POST['csrf']);

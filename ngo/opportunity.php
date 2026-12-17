@@ -12,29 +12,30 @@ $applicant_id = (int) ($_GET['applicant'] ?? 0);
 $note     = '';
 $top_note = isset($_GET['published']) ? 'Published. Volunteers can now see and apply for this opportunity.' : '';
 
-// A form sent without the right secret code (for example from another website) changes nothing.
+// Wrong or missing secret code: change nothing.
 $csrf_bad = $_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_ok();
 if ($csrf_bad) {
     $top_note = 'Your session expired. Please try again.';
 }
 
-// When Publish is pressed on a draft, make it open.
+// Publish pressed: open the draft.
 if (!$csrf_bad && ($_POST['action'] ?? '') === 'publish') {
-    // Both dates are YYYY-MM-DD, so comparing them as text compares the dates.
+    // Deadline before today?
     if ($opportunity['deadline'] !== null && $opportunity['deadline'] < date('Y-m-d')) {
         $top_note = 'The deadline of this draft has already passed, so it cannot be published.';
     } elseif (publish_opportunity($opportunity['id'], $ngo_id)) {
-        // Reload the page, so a refresh does not send the form again.
+        // Reload, so a refresh can't send it again.
         header('Location: opportunity.php?id=' . (int) $opportunity['id'] . '&published=1');
         exit;
     }
 }
 
-// When Accept or Reject is pressed, save the decision for this applicant.
-// get_opportunity() above already checked this opportunity belongs to this NGO.
+// Accept or Reject pressed: save it.
 $decision = $_POST['decision'] ?? '';
 if (!$csrf_bad && in_array($decision, ['accepted', 'rejected'], true) && $applicant_id > 0) {
     set_application_status($opportunity['id'], $applicant_id, $decision);
+    // Write it in the server log
+    audit('NGO ' . $ngo_id . ' ' . $decision . ' application ' . $applicant_id . ' on opportunity ' . (int) $opportunity['id']);
     $applicant = pick_applicant(get_applicants($opportunity['id']), $applicant_id);
     if ($applicant !== null) {
         $note = 'You ' . $decision . ' ' . $applicant['name'] . '.';

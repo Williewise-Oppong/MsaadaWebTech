@@ -1,12 +1,11 @@
 <?php
-// index.php - the log in page. It is where the site starts.
-// Volunteers go on to volunteer/index.php, NGOs to ngo/index.php.
+// index.php - the log in page (where the site starts).
 require_once __DIR__ . '/includes/common.php';
 start_session();
 require_once __DIR__ . '/includes/accounts.php';
 require_once __DIR__ . '/includes/public_layout.php';
 
-// Already logged in? Go straight to your own dashboard.
+// Already logged in? Go to your dashboard.
 if (isset($_SESSION['user_id']) && in_array($_SESSION['role'] ?? null, [0, 1], true)) {
     header('Location: ' . home_page($_SESSION['role']));
     exit;
@@ -16,22 +15,28 @@ $email = '';
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email    = trim($_POST['email'] ?? '');
-    $password = (string) ($_POST['password'] ?? '');
+    $email    = form_value($_POST, 'email');
+    $password = form_value($_POST, 'password', false);   // false: keep spaces
 
-    if (login_locked()) {
-        // Too many wrong passwords lately: do not even check this one.
+    // Name for the log. Not an email? Don't log it (it may be a password).
+    $who = filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : '(text that is not an email address)';
+
+    if (login_locked($email)) {
+        // Locked: don't check the password
+        audit('log in refused (locked) for ' . $who);
         $error = 'Too many failed log in attempts. Please wait 15 minutes and try again.';
     } else {
         $user = ($email !== '' && $password !== '') ? check_login($email, $password) : null;
 
         if ($user !== null) {
-            start_login($user);       // also empties the session, so the failure count starts again
+            clear_failures($email);   // forget wrong tries
+            start_login($user);
             header('Location: ' . home_page($user['role']));
             exit;
         }
-        record_failure();             // count this failure towards the limit
-        // The same message for a wrong email and a wrong password, so nobody can find out which emails have accounts.
+        record_failure($email);       // count this wrong try
+        audit('failed log in for ' . $who);
+        // Same message for wrong email or password, so emails stay secret.
         $error = 'Invalid email or password.';
     }
 }

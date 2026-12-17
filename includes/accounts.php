@@ -1,8 +1,7 @@
 <?php
 // includes/accounts.php
-// Database work for the pages anybody can open: log in, sign up, and the numbers on the About page.
-// (Same idea as volunteer/includes/functions.php: the page files call these and never write SQL.)
-// Table names are written exactly as in msaada-2.sql.
+// Account work: log in, log in limit, password change, sign up, About numbers.
+// Table names match msaada-2.sql.
 //
 // @author King Kwabenna
 
@@ -35,40 +34,80 @@ function check_login($email, $password)
     return null;
 }
 
-// ---------- Limiting log in attempts ----------
-// Without a limit, someone can guess passwords on an account forever.
-// Each failed log in is written down (as a time) in the visitor's session.
-// After 5 failures in 15 minutes, this browser cannot log in for 15 minutes, even with the right password.
-// Note: the session is tied to a cookie, so someone who deletes their cookies starts again from 0.
-// It stops casual guessing, not a determined attacker. (A database table would stop both.)
+// ---------- Log in limit ----------
+// Too many wrong passwords = no log in for 15 minutes.
 
-const LOCK_SECONDS    = 900;   // 15 minutes: how long failures are remembered, and how long the lock lasts
-const MAX_LOGIN_FAILS = 5;     // wrong passwords allowed in that time
+const LOCK_MINUTES    = 15;   // how long the lock lasts
+const MAX_EMAIL_FAILS = 5;    // wrong tries allowed per email
+const MAX_IP_FAILS    = 20;   // wrong tries allowed per computer
 
-// The times of this session's failed log ins in the last 15 minutes (older ones are forgotten).
-function recent_failures()
+// Make the table if it is missing.
+function make_attempts_table()
 {
-    $cutoff = time() - LOCK_SECONDS;
-    return array_values(array_filter($_SESSION['login_fails'] ?? [], function ($time) use ($cutoff) {
-        return $time > $cutoff;
-    }));
+    global $conn;
+    $conn->query(
+        "CREATE TABLE IF NOT EXISTS Login_Attempts (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            attempt_key CHAR(64) NOT NULL,
+            attempted_at DATETIME NOT NULL,
+            INDEX (attempt_key, attempted_at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
+    );
 }
 
-// True when this browser has failed too often recently.
-// It counts every email tried, including ones with no account, so it gives away nothing.
-function login_locked()
+// Two keys: one for the email, one for the computer.
+// Hashed, so no typed text is saved.
+function login_keys($email)
 {
-    return count(recent_failures()) >= MAX_LOGIN_FAILS;
+    return [
+        hash('sha256', 'email:' . strtolower($email)),
+        hash('sha256', 'ip:' . ($_SERVER['REMOTE_ADDR'] ?? '')),
+    ];
 }
 
-// Write down one failed log in.
-function record_failure()
+// Count wrong tries in the last 15 minutes.
+function recent_failures($key)
 {
-    $times   = recent_failures();
-    $times[] = time();
-    $_SESSION['login_fails'] = $times;
+    global $conn;
+    $statement = $conn->prepare(
+        "SELECT COUNT(*) AS n FROM Login_Attempts
+         WHERE attempt_key = ? AND attempted_at > NOW() - INTERVAL " . LOCK_MINUTES . " MINUTE"
+    );
+    $statement->bind_param("s", $key);
+    $statement->execute();
+    return (int) $statement->get_result()->fetch_assoc()['n'];
 }
-// (No "clear" function: a good log in runs start_login(), which empties the session anyway.)
+
+// True if this email or computer is locked.
+function login_locked($email)
+{
+    make_attempts_table();
+    [$email_key, $ip_key] = login_keys($email);
+    return recent_failures($email_key) >= MAX_EMAIL_FAILS || recent_failures($ip_key) >= MAX_IP_FAILS;
+}
+
+// Save one wrong try.
+function record_failure($email)
+{
+    global $conn;
+    $statement = $conn->prepare("INSERT INTO Login_Attempts (attempt_key, attempted_at) VALUES (?, NOW())");
+    foreach (login_keys($email) as $key) {
+        $statement->bind_param("s", $key);
+        $statement->execute();
+    }
+    // Delete old tries
+    $conn->query("DELETE FROM Login_Attempts WHERE attempted_at < NOW() - INTERVAL " . LOCK_MINUTES . " MINUTE");
+}
+
+// Forget this email's wrong tries after a good log in.
+function clear_failures($email)
+{
+    global $conn;
+    $key = login_keys($email)[0];
+    $statement = $conn->prepare("DELETE FROM Login_Attempts WHERE attempt_key = ?");
+    $statement->bind_param("s", $key);
+    $statement->execute();
+}
 
 // Remember who logged in. Every page reads these two values from the session.
 // The session id is replaced first, so an id that was known before logging in is useless afterwards.
@@ -78,6 +117,33 @@ function start_login($user)
     $_SESSION = [];
     $_SESSION['user_id'] = $user['user_id'];
     $_SESSION['role']    = $user['role'];   // 0 = volunteer, 1 = NGO
+}
+
+// ---------- Change password ----------
+
+// Change the password. Returns an error, or '' if it worked.
+function change_password($user_id, $current, $new, $again)
+{
+    global $conn;
+    if ($new !== $again) {
+        return 'The two new passwords are not the same.';
+    }
+    $password_error = check_new_password($new);
+    if ($password_error !== '') {
+        return $password_error;
+    }
+    $statement = $conn->prepare("SELECT password FROM Users WHERE user_id = ?");
+    $statement->bind_param("i", $user_id);
+    $statement->execute();
+    $row = $statement->get_result()->fetch_assoc();
+    if (!$row || !password_verify($current, $row['password'])) {
+        return 'Your current password is not correct.';
+    }
+    $hash = password_hash($new, PASSWORD_DEFAULT);
+    $statement = $conn->prepare("UPDATE Users SET password = ? WHERE user_id = ?");
+    $statement->bind_param("si", $hash, $user_id);
+    $statement->execute();
+    return '';
 }
 
 // ---------- Sign up ----------

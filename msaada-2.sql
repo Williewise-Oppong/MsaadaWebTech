@@ -231,6 +231,22 @@ INSERT INTO `Opportunity_Skills` (`opportunity_id`, `skill`) VALUES
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `Login_Attempts`
+-- One row per wrong password. Used to lock log in.
+-- The site makes this table itself if it is missing.
+--
+
+CREATE TABLE IF NOT EXISTS `Login_Attempts` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `attempt_key` char(64) NOT NULL,
+  `attempted_at` datetime NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `attempt_key` (`attempt_key`,`attempted_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `Users`
 --
 

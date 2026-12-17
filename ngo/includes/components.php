@@ -145,13 +145,12 @@ function opportunity_head($opportunity)
 <?php
 }
 
-// Shown under the title of a draft: says volunteers cannot see it yet, with a Publish button.
-// $note is an optional message, such as why publishing did not work.
+// Draft notice with a Publish button.
 function draft_box($opportunity, $note = '')
 {
 ?>
     <form class="panebuttons" method="post" action="opportunity.php?id=<?php echo (int) $opportunity['id']; ?>">
-        <?php echo csrf_field(); // hidden secret code, checked in opportunity.php ?>
+        <?php echo csrf_field(); // secret code ?>
         <p class="bodytext">This is a draft. Volunteers cannot see it until you publish it.</p>
         <button class="btn" type="submit" name="action" value="publish">Publish opportunity</button>
     </form>
@@ -227,7 +226,7 @@ function decision_buttons($opportunity_id, $applicant_id)
 ?>
     <form class="panebuttons" method="post"
         action="opportunity.php?id=<?php echo (int) $opportunity_id; ?>&applicant=<?php echo (int) $applicant_id; ?>#applicants">
-        <?php echo csrf_field(); // hidden secret code, checked in opportunity.php ?>
+        <?php echo csrf_field(); // secret code ?>
         <button class="btn" type="submit" name="decision" value="accepted">Accept</button>
         <button class="btn btnoutline" type="submit" name="decision" value="rejected">Reject</button>
     </form>
@@ -324,22 +323,20 @@ function textarea_field($label, $name, $rows, $value = '')
 }
 
 // The whole "post an opportunity" form.
-// $v holds what was typed last time, so a mistake does not wipe the form.
-// Empty on a fresh form. Missing keys just show an empty box.
+// $v = what was typed, to refill the form.
 function opportunity_form($v = [])
 {
 ?>
     <form class="formbox" method="post" action="post.php">
-        <?php echo csrf_field(); // hidden secret code, checked in post.php ?>
+        <?php echo csrf_field(); // secret code ?>
         <h2 class="formsection">The basics</h2>
         <?php
         field('Opportunity title', 'title', $v['title'] ?? '');
         echo '<div class="formrow">';
         field('Location', 'location', $v['location'] ?? '');
         select_field('Commitment', 'commitment', ['Weekends', 'Part-time', 'Remote', 'One-time'], $v['commitment'] ?? '');
-        // No "Cause" dropdown: the database has no column for it, so it was never saved.
         echo '</div><div class="formrow">';
-        // 'needed' is a number; show nothing instead of 0 on a fresh form
+        // show nothing instead of 0
         field('Volunteers needed', 'needed', empty($v['needed']) ? '' : $v['needed'], 'number');
         field('Application deadline', 'deadline', $v['deadline'] ?? '', 'date');
         echo '</div>';

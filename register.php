@@ -11,16 +11,16 @@ if (isset($_SESSION['user_id']) && in_array($_SESSION['role'] ?? null, [0, 1], t
     exit;
 }
 
-// What the form starts with. After a mistake it shows what was typed, so nothing is lost.
+// The form values. After a mistake, they keep what was typed.
 $input = ['first_name' => '', 'last_name' => '', 'email' => '', 'phone' => '', 'password' => ''];
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // Each key matches the name="" of a field below.
+    // Keys match the field names below.
     foreach (['first_name', 'last_name', 'email', 'phone'] as $name) {
-        $input[$name] = trim($_POST[$name] ?? '');
+        $input[$name] = form_value($_POST, $name);   // text only
     }
-    $input['password'] = (string) ($_POST['password'] ?? '');
+    $input['password'] = form_value($_POST, 'password', false);   // false: keep spaces
 
     $error = check_volunteer_signup($input);
     if ($error === '') {

@@ -375,7 +375,7 @@ foreach (['volunteer/index.php', 'volunteer/applications.php', 'volunteer/profil
 function post_opportunity($ngo, $title, $save, $deadline)
 {
     global $word;
-    $token = csrf_from($ngo->get('ngo/post.php')['body']);   // the NGO forms carry the secret code too
+    $token = csrf_from($ngo->get('ngo/post.php')['body']);   // secret code
     $r = $ngo->post('ngo/post.php', [
         'csrf' => $token,
         'title' => $title, 'location' => 'Accra', 'commitment' => 'Weekends', 'cause' => 'Environment', 'needed' => 3,
@@ -528,7 +528,7 @@ check('...with the availability and phone number from the form', has($r['body'],
 check('...and the volunteer text is escaped on the NGO page too', !has($r['body'], "<script>alert('x')</script>"));
 
 $app = (int) db_one("SELECT application_id FROM Applications WHERE opportunity_id = ? AND volunteer_id = ?", 'ii', $opp, $v1);
-$ngo_token = csrf_from($ngo->get("ngo/opportunity.php?id=$opp")['body']);   // the code the Accept form carries
+$ngo_token = csrf_from($ngo->get("ngo/opportunity.php?id=$opp")['body']);   // secret code
 $r   = $ngo->post("ngo/opportunity.php?id=$opp&applicant=$app", ['csrf' => $ngo_token, 'decision' => 'accepted']);
 $ok  = has($r['body'], 'You accepted') && db_one("SELECT status FROM Applications WHERE application_id = ?", 'i', $app) === 'accepted';
 check('The NGO accepts the application', $ok, php_error_line($r['body']) ?: 'HTTP ' . $r['code']);

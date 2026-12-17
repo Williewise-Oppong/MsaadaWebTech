@@ -1,6 +1,5 @@
 <?php
 // ngo/signup.php - NGO sign up. Volunteers sign up on ../register.php.
-// Starts the same way as the other pages: load the shared files, check the form, save, redirect.
 //
 // @author William Assan (first version), King Kwabenna (this version, with the shared layout)
 require_once __DIR__ . '/../includes/common.php';
@@ -14,7 +13,7 @@ if (isset($_SESSION['user_id']) && in_array($_SESSION['role'] ?? null, [0, 1], t
     exit;
 }
 
-// What the form starts with. After a mistake it shows what was typed (but never the password).
+// The form values. After a mistake, they keep what was typed (not the password).
 $input = [
     'org_name' => '', 'email' => '', 'password' => '', 'mission' => '',
     'location' => '', 'focus_area' => '', 'company_size' => '',
@@ -22,11 +21,11 @@ $input = [
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // Each key matches the name="" of a field below.
+    // Keys match the field names below.
     foreach (['org_name', 'email', 'mission', 'location', 'focus_area', 'company_size'] as $name) {
-        $input[$name] = trim($_POST[$name] ?? '');
+        $input[$name] = form_value($_POST, $name);   // text only
     }
-    $input['password'] = (string) ($_POST['password'] ?? '');
+    $input['password'] = form_value($_POST, 'password', false);   // false: keep spaces
 
     $error = check_ngo_signup($input);
     if ($error === '') {

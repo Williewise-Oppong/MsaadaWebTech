@@ -19,7 +19,7 @@ function formopportunities_page($id, $keywords = '', $place = '')
 
 // One opportunity: its details first, then the applicants below.
 // $applicant_id is the person whose details are open (0 = the first one).
-// $note goes in the applicant panel, $top_note under the title (about publishing).
+// $top_note shows under the title.
 function formopportunity_page($opportunity, $applicant_id = 0, $note = '', $top_note = '')
 {
     $applicants = get_applicants($opportunity['id']);
@@ -28,9 +28,9 @@ function formopportunity_page($opportunity, $applicant_id = 0, $note = '', $top_
     formpage_start($opportunity['title'], 'opportunities', $opportunity['ngo_id']);
     opportunity_head($opportunity);
     if ($opportunity['status'] === 'draft') {
-        draft_box($opportunity, $top_note);          // draft: explain + Publish button
+        draft_box($opportunity, $top_note);          // draft: show Publish button
     } elseif ($top_note !== '') {
-        echo '<p class="panenote" role="status">' . e($top_note) . '</p>';   // e.g. "Published."
+        echo '<p class="panenote" role="status">' . e($top_note) . '</p>';
     }
     band();
     opportunity_info($opportunity);
@@ -41,13 +41,13 @@ function formopportunity_page($opportunity, $applicant_id = 0, $note = '', $top_
     formpage_end();
 }
 
-// The NGO's profile: a form to view and edit its details.
+// The NGO's profile form and password form.
 // $p is the profile row, $note is a message such as "Profile saved."
 function formprofile_page($id, $p, $note = '')
 {
-    // Same choices as the NGO sign-up form (ngo/signup.php).
-    $areas = ['Education', 'Healthcare', 'Environment', 'Poverty Alleviation', 'Human Rights', 'Community Development', 'Other'];
-    $sizes = ['1-10 employees', '11-50 employees', '51-100 employees', '100+ employees'];
+    // Same lists as NGO sign up
+    $areas = ngo_focus_areas();
+    $sizes = ngo_sizes();
 
     // Older rows may hold a value that is not in the list (e.g. '11-50').
     // Add it, so the dropdown shows it instead of quietly changing it.
@@ -64,7 +64,8 @@ function formprofile_page($id, $p, $note = '')
         echo '<p class="panenote" role="status">' . e($note) . '</p>';
     }
     echo '<form class="formbox" method="post" action="profile.php">';
-    echo csrf_field();   // hidden secret code, checked in profile.php
+    echo csrf_field();   // secret code
+    echo '<input type="hidden" name="action" value="save_profile">';   // which form this is
     field('Organisation name', 'org_name', $p['org_name']);
     textarea_field('Mission', 'mission', 4, $p['mission']);
     field('Location', 'location', $p['location']);
@@ -74,11 +75,26 @@ function formprofile_page($id, $p, $note = '')
     echo '</div>';
     echo '<div class="formbuttons"><button class="btn" type="submit">Save changes</button></div>';
     echo '</form>';
+
+    band();   // grey line
+
+    // Password form (always starts empty)
+    echo '<form class="formbox" id="password" method="post" action="profile.php">';
+    echo csrf_field();
+    echo '<input type="hidden" name="action" value="change_password">';
+    echo '<h2 class="formsection">Change your password</h2>';
+    field('Current password', 'current_password', '', 'password');
+    echo '<div class="formrow">';
+    field('New password (8 to 72 characters)', 'new_password', '', 'password');
+    field('New password again', 'new_password_again', '', 'password');
+    echo '</div>';
+    echo '<div class="formbuttons"><button class="btn btnoutline" type="submit">Change password</button></div>';
+    echo '</form>';
     formpage_end();
 }
 
 // The form for creating a new opportunity.
-// $v is what was typed (after a mistake), so the form can be filled in again.
+// $v = what was typed, to refill the form.
 function formpost_page($id, $note = '', $v = [])
 {
     formpage_start('Post an opportunity', 'post', $id);

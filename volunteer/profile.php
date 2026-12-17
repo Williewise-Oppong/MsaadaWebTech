@@ -1,5 +1,5 @@
 <?php
-// profile.php - view and edit the logged-in volunteer's profile, skills and password.
+// profile.php - the volunteer's profile, skills and password.
 // @author King Kwabenna
 require_once __DIR__ . '/includes/init.php';
 
@@ -13,26 +13,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_ok()) {
         $note = 'Your session expired. Please try again.';
     } elseif ($action === 'save_profile') {
-        // Each $_POST key matches the name="" of a field in profile_page().
+        // Keys match the field names in profile_page().
         $typed = [
-            'first_name' => trim($_POST['first_name'] ?? ''),
-            'last_name'  => trim($_POST['last_name'] ?? ''),
-            'location'   => trim($_POST['location'] ?? ''),
-            'phone'      => trim($_POST['phone'] ?? ''),
-            'bio'        => trim($_POST['bio'] ?? ''),
+            'first_name' => form_value($_POST, 'first_name'),
+            'last_name'  => form_value($_POST, 'last_name'),
+            'location'   => form_value($_POST, 'location'),
+            'phone'      => form_value($_POST, 'phone'),
+            'bio'        => form_value($_POST, 'bio'),
         ];
         $error = check_profile($typed);
         if ($error === '') {
             save_volunteer($volunteer_id, $typed);
             flash('success', 'Profile saved.');
-            // Reload the page, so a refresh does not send the form again.
+            // Reload, so a refresh can't send it again.
             header('Location: profile.php');
             exit;
         }
         $note = $error;
-        $p    = array_merge($p, $typed);   // keep what was typed, so nothing is lost
+        $p    = array_merge($p, $typed);   // keep what was typed
     } elseif ($action === 'add_skill') {
-        $result = add_skill($volunteer_id, $_POST['skill'] ?? '');
+        $result = add_skill($volunteer_id, form_value($_POST, 'skill'));
         if ($result === 'added') {
             flash('success', 'Skill added.');
         } elseif ($result === 'exists') {
@@ -43,19 +43,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         header('Location: profile.php#skills');
         exit;
     } elseif ($action === 'remove_skill') {
-        remove_skill($volunteer_id, (string) ($_POST['skill'] ?? ''));
+        remove_skill($volunteer_id, form_value($_POST, 'skill', false));   // exact name
         flash('success', 'Skill removed.');
         header('Location: profile.php#skills');
         exit;
     } elseif ($action === 'change_password') {
         $error = change_password(
             $volunteer_id,
-            (string) ($_POST['current_password'] ?? ''),
-            (string) ($_POST['new_password'] ?? ''),
-            (string) ($_POST['new_password_again'] ?? '')
+            form_value($_POST, 'current_password', false),   // false: keep spaces
+            form_value($_POST, 'new_password', false),
+            form_value($_POST, 'new_password_again', false)
         );
         if ($error === '') {
-            session_regenerate_id(true);   // a new session id after a password change
+            session_regenerate_id(true);   // new session id
             flash('success', 'Your password was changed.');
         } else {
             flash('error', $error);

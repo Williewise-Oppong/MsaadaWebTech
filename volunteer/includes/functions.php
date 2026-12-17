@@ -13,6 +13,7 @@
 
 require_once __DIR__ . '/../../database.php';        // gives us $conn and h()
 require_once __DIR__ . '/../../includes/common.php'; // text helpers shared with the public pages
+require_once __DIR__ . '/../../includes/accounts.php'; // change_password()
 
 // Make text safe to print inside HTML. Use it on every value from the database or the user.
 if (!function_exists('e')) {
@@ -39,8 +40,7 @@ function take_flash()
     return $flash;
 }
 
-// csrf_token(), csrf_field() and csrf_ok() live in includes/common.php,
-// because the NGO pages use them too.
+// The CSRF functions are in includes/common.php.
 
 // If something goes wrong that we did not plan for, show a calm page and keep the details
 // in the server log instead of showing them to the visitor.
@@ -208,30 +208,7 @@ function suggest_skills()
     return array_column($result->fetch_all(MYSQLI_ASSOC), 'skill');
 }
 
-// Change the log-in password. Returns an error message, or '' when it worked.
-function change_password($user_id, $current, $new, $again)
-{
-    global $conn;
-    if ($new !== $again) {
-        return 'The two new passwords are not the same.';
-    }
-    $password_error = check_new_password($new);
-    if ($password_error !== '') {
-        return $password_error;
-    }
-    $statement = $conn->prepare("SELECT password FROM Users WHERE user_id = ?");
-    $statement->bind_param("i", $user_id);
-    $statement->execute();
-    $row = $statement->get_result()->fetch_assoc();
-    if (!$row || !password_verify($current, $row['password'])) {
-        return 'Your current password is not correct.';
-    }
-    $hash = password_hash($new, PASSWORD_DEFAULT);
-    $statement = $conn->prepare("UPDATE Users SET password = ? WHERE user_id = ?");
-    $statement->bind_param("si", $hash, $user_id);
-    $statement->execute();
-    return '';
-}
+// change_password() is in includes/accounts.php.
 
 // ---------- Finding opportunities ----------
 
@@ -255,11 +232,12 @@ function sort_options()
 // Read the search form (from $_GET) into one clean array. Anything unexpected is dropped.
 function read_filters($source)
 {
-    $commitment = (string) ($source['commitment'] ?? '');
-    $sort       = (string) ($source['sort'] ?? '');
+    // text only
+    $commitment = form_value($source, 'commitment');
+    $sort       = form_value($source, 'sort');
     return [
-        'keywords'   => cut(trim((string) ($source['keywords'] ?? '')), 100),
-        'place'      => cut(trim((string) ($source['place'] ?? '')), 100),
+        'keywords'   => cut(form_value($source, 'keywords'), 100),
+        'place'      => cut(form_value($source, 'place'), 100),
         'commitment' => in_array($commitment, commitment_options(), true) ? $commitment : '',
         'skills'     => !empty($source['skills']),
         'sort'       => array_key_exists($sort, sort_options()) ? $sort : 'newest',
