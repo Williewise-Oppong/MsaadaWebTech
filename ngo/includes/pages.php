@@ -71,7 +71,8 @@ function formprofile_page($id, $p, $note = '')
 }
 
 // The form for creating a new opportunity.
-function formpost_page($id, $note = '')
+// $v is what was typed (after a mistake), so the form can be filled in again.
+function formpost_page($id, $note = '', $v = [])
 {
     formpage_start('Post an opportunity', 'post', $id);
     page_head('Post an opportunity');
@@ -80,7 +81,7 @@ function formpost_page($id, $note = '')
         echo '<p class="panenote" role="status">' . e($note) . '</p>';
     }
     echo '<div class="formlayout">';
-    opportunity_form();
+    opportunity_form($v);
     form_preview($id);
     echo '</div>';
     formpage_end();

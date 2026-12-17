@@ -307,28 +307,31 @@ function textarea_field($label, $name, $rows, $value = '')
 }
 
 // The whole "post an opportunity" form.
-function opportunity_form()
+// $v holds what was typed last time, so a mistake does not wipe the form.
+// Empty on a fresh form. Missing keys just show an empty box.
+function opportunity_form($v = [])
 {
 ?>
     <form class="formbox" method="post" action="post.php">
         <h2 class="formsection">The basics</h2>
         <?php
-        field('Opportunity title', 'title');
+        field('Opportunity title', 'title', $v['title'] ?? '');
         echo '<div class="formrow">';
-        field('Location', 'location');
-        select_field('Commitment', 'commitment', ['Weekends', 'Part-time', 'Remote', 'One-time']);
+        field('Location', 'location', $v['location'] ?? '');
+        select_field('Commitment', 'commitment', ['Weekends', 'Part-time', 'Remote', 'One-time'], $v['commitment'] ?? '');
         echo '</div><div class="formrow">';
-        select_field('Cause', 'cause', ['Education', 'Health', 'Environment', 'Community']);
-        field('Volunteers needed', 'needed', '', 'number');
+        select_field('Cause', 'cause', ['Education', 'Health', 'Environment', 'Community'], $v['cause'] ?? '');
+        // 'needed' is a number; show nothing instead of 0 on a fresh form
+        field('Volunteers needed', 'needed', empty($v['needed']) ? '' : $v['needed'], 'number');
         echo '</div>';
-        field('Application deadline', 'deadline', '', 'date');
+        field('Application deadline', 'deadline', $v['deadline'] ?? '', 'date');
         ?>
 
         <h2 class="formsection">The details</h2>
         <?php
-        textarea_field('Short overview', 'overview', 3);
-        textarea_field('What will volunteers do? (one task per line)', 'description', 5);
-        textarea_field('Skills or requirements (optional, one per line)', 'requirements', 3);
+        textarea_field('Short overview', 'overview', 3, $v['overview'] ?? '');
+        textarea_field('What will volunteers do? (one task per line)', 'description', 5, $v['description'] ?? '');
+        textarea_field('Skills or requirements (optional, one per line)', 'requirements', 3, $v['requirements'] ?? '');
         ?>
 
         <div class="formbuttons">

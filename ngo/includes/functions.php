@@ -210,7 +210,24 @@ function get_applicants($opportunity_id)
         ];
     }
     return $applicants;
-   
+
+}
+
+// Save Accept / Reject for one application. Only touches an application
+// that belongs to this opportunity. $decision is 'accepted' or 'rejected'.
+function set_application_status($opportunity_id, $application_id, $decision)
+{
+    global $conn;
+    if (!in_array($decision, ['accepted', 'rejected'], true)) {
+        return false;
+    }
+    // The opportunity_id check stops an NGO changing an application on someone else's opportunity.
+    $statement = $conn->prepare(
+        "UPDATE Applications SET status = ? WHERE application_id = ? AND opportunity_id = ?"
+    );
+    $statement->bind_param("sii", $decision, $application_id, $opportunity_id);
+    $statement->execute();
+    return $statement->affected_rows >= 0;
 }
 
 // Pick one applicant out of a list by id. If no id is given, return the first one.
