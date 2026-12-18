@@ -3,7 +3,7 @@
 // Small helpers used by every page.
 // No database work in here.
 //
-// @author King Kwabenna, Ewurakua Amoah (CSRF protection, form_value, audit log)
+// @author King Kwabenna, Ewurakua Amoah 
 
 // Make text safe to print inside HTML. (database.php defines the same helper for the pages that
 // load it first, so it is only created when it does not exist yet.)

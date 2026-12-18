@@ -4,7 +4,7 @@
 // It looks like the NGO and volunteer pages: same header, same footer, same fonts.
 // $base is the way back to the project root: '' for pages in the root folder, '../' for ngo/signup.php.
 //
-// @author King Kwabenna, Ewurakua Amoah (admin role)
+// @author King Kwabenna, Ewurakua Amoah 
 
 require_once __DIR__ . '/common.php';
 require_once __DIR__ . '/forms.php';

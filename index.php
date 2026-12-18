@@ -1,6 +1,6 @@
 <?php
 // index.php - the log in page (where the site starts).
-// @author Ewurakua Amoah (log in limit, blocked accounts, admin role)
+// @author Ewurakua Amoah 
 require_once __DIR__ . '/includes/common.php';
 start_session();
 require_once __DIR__ . '/includes/accounts.php';

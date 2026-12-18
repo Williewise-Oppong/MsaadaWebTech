@@ -6,8 +6,12 @@
 --     Volunteer   demo.volunteer@msaada.test   password: MsaadaDemo26
 --     NGO         demo.ngo@msaada.test         password: MsaadaDemo26
 --
+-- Plus one admin for the markers (section 5). It is NOT shown on the site.
+-- Give its log in to the teaching staff privately:
+--     Admin       demo.admin@msaada.test       password: MsaadaAdmin26
+--
 -- HOW TO USE IT
---   1. Import the team database first (msaada-2.sql).
+--   1. Import the team database first.
 --   2. Select the msaada database in phpMyAdmin, open the Import tab and choose this file.
 --      (Or, in a terminal:  mysql -u root msaada < setup/demo_accounts.sql)
 --   3. To show the accounts on the log in page and the About page, set 'show_demo_accounts' => true
@@ -127,3 +131,11 @@ UPDATE Applications
 SET status = 'pending'
 WHERE volunteer_id = @demo_volunteer
   AND opportunity_id IN (SELECT id FROM Opportunities WHERE ngo_id = @demo_ngo AND title = 'Weekend Reading Buddy');
+
+-- 5. A demo admin for the markers (not shown on the site) ------------------------------------------
+-- @author Ewurakua Amoah
+
+INSERT INTO Users (email, password, role, status, created_at)
+SELECT 'demo.admin@msaada.test', '$2y$10$sxjJ6xNiYEZTHiSAy.qi..7NrA0izjMTgx6ti7ZApuT5vRAtpUF1C', 2, 'allowed', NOW()
+FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM Users WHERE email = 'demo.admin@msaada.test');

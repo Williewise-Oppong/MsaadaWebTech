@@ -1,6 +1,7 @@
 <?php
 // profile.php - edit the NGO's profile and change its password.
 // Two forms. The hidden "action" field says which one was sent.
+//@author Ewurakua Amoah
 require_once __DIR__ . '/includes/init.php'; // also gives us $ngo_id
 
 $note  = '';
