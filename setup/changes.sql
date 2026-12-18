@@ -1,5 +1,5 @@
 -- setup/changes.sql
--- Brings an older Msaada database up to date (admin approval and log in limit).
+-- Brings an older Msaada database up to date (admin approval, log in limit, no duplicate columns).
 -- Only needed for a database made before these changes.
 --
 -- HOW TO USE IT
@@ -69,3 +69,35 @@ INSERT INTO `Users` (`email`, `password`, `role`, `status`, `created_at`)
 SELECT 'admin@msaada.org.gh', '$2y$10$7R9LnG/8eTVLIr3saeHOrOHsz5WGP72D/nmhiRnnkt9tpYcPzU9oq', 2, 'allowed', NOW()
 FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM `Users` WHERE `email` = 'admin@msaada.org.gh');
+
+-- 5. Remove the two columns stored twice ---------------------------------------------------------------
+--   opportunities_dets.deadline  (same as Opportunities.deadline)
+--   opportunities_dets.overview  (same as Opportunities.description)
+
+-- Is the overview column still there? (1 = yes)
+SET @has_overview = (SELECT COUNT(*) FROM information_schema.COLUMNS
+                     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'opportunities_dets' AND COLUMN_NAME = 'overview');
+
+-- Keep the text: copy the overview into an empty description first
+SET @sql = IF(@has_overview = 1,
+    'UPDATE `Opportunities` o JOIN `opportunities_dets` d ON d.id = o.id
+     SET o.description = d.overview
+     WHERE (o.description IS NULL OR o.description = '''') AND d.overview <> ''''',
+    'DO 0');
+PREPARE step FROM @sql;
+EXECUTE step;
+DEALLOCATE PREPARE step;
+
+-- Drop the overview column
+SET @sql = IF(@has_overview = 1, 'ALTER TABLE `opportunities_dets` DROP COLUMN `overview`', 'DO 0');
+PREPARE step FROM @sql;
+EXECUTE step;
+DEALLOCATE PREPARE step;
+
+-- Drop the deadline column (if it is still there)
+SET @has_deadline = (SELECT COUNT(*) FROM information_schema.COLUMNS
+                     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'opportunities_dets' AND COLUMN_NAME = 'deadline');
+SET @sql = IF(@has_deadline = 1, 'ALTER TABLE `opportunities_dets` DROP COLUMN `deadline`', 'DO 0');
+PREPARE step FROM @sql;
+EXECUTE step;
+DEALLOCATE PREPARE step;

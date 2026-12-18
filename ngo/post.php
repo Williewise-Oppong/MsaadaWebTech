@@ -23,7 +23,7 @@ if ($edit_id > 0) {
         'commitment'   => $draft['commitment'],
         'needed'       => (int) $draft['needed'],
         'deadline'     => $draft['deadline'],
-        'overview'     => $draft['overview'],
+        'overview'     => $draft['description'],   // the overview is kept in description
         'description'  => $draft['duties'],
         'requirements' => $draft['needs'],
     ];

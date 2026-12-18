@@ -85,16 +85,16 @@ SELECT @demo_ngo, 'Community Garden Helper',
 FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM Opportunities WHERE ngo_id = @demo_ngo AND title = 'Community Garden Helper');
 
-INSERT INTO opportunities_dets (id, venue, hours, needed, deadline, overview, duties, needs)
-SELECT o.id, 'Demo Library, Osu, Accra', 'Saturdays, 10am to 12pm', 3, o.deadline, o.description,
+INSERT INTO opportunities_dets (id, venue, hours, needed, duties, needs)
+SELECT o.id, 'Demo Library, Osu, Accra', 'Saturdays, 10am to 12pm', 3,
        'Read aloud with a small group of children\nHelp children choose books\nTidy the reading corner',
        'Patience with children\nAvailable on Saturday mornings'
 FROM Opportunities o
 WHERE o.ngo_id = @demo_ngo AND o.title = 'Weekend Reading Buddy'
   AND NOT EXISTS (SELECT 1 FROM opportunities_dets d WHERE d.id = o.id);
 
-INSERT INTO opportunities_dets (id, venue, hours, needed, deadline, overview, duties, needs)
-SELECT o.id, 'Labone Community Garden, Accra', 'Two afternoons a week', 5, o.deadline, o.description,
+INSERT INTO opportunities_dets (id, venue, hours, needed, duties, needs)
+SELECT o.id, 'Labone Community Garden, Accra', 'Two afternoons a week', 5,
        'Prepare the beds and plant seedlings\nWater and weed the plots\nHarvest and share the vegetables',
        'Comfortable working outdoors\nAble to lift light tools and watering cans'
 FROM Opportunities o

@@ -240,7 +240,7 @@ function opportunity_info($opportunity)
 function opportunity_description($opportunity)
 {
     echo '<section class="section"><h2 class="sectiontitle">Full description</h2>';
-    echo '<h3 class="subtitle">Overview</h3><p class="bodytext">' . e($opportunity['overview']) . '</p>';
+    echo '<h3 class="subtitle">Overview</h3><p class="bodytext">' . e($opportunity['description']) . '</p>';
     echo '<h3 class="subtitle">What you will do</h3>';
     bullets($opportunity['duties']);
     echo '<h3 class="subtitle">Requirements</h3>';

@@ -62,8 +62,9 @@ function save_profile($id, $p)
 }
 
 // Save a new opportunity from the "Post an opportunity" form.
-// It goes into two tables: Opportunities (the summary card) and
-// opportunities_dets (the full details page). Returns the new id.
+// It goes into two tables: Opportunities (title, overview, deadline ...) and
+// opportunities_dets (venue, hours, tasks, requirements). Returns the new id.
+// The form's "overview" box is saved in Opportunities.description.
 function create_opportunity($ngo_id, $data)
 {
     global $conn;
@@ -89,17 +90,15 @@ function create_opportunity($ngo_id, $data)
         $new_id = $conn->insert_id;
 
         $statement = $conn->prepare(
-            "INSERT INTO opportunities_dets (id, venue, hours, needed, deadline, overview, duties, needs)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+            "INSERT INTO opportunities_dets (id, venue, hours, needed, duties, needs)
+             VALUES (?, ?, ?, ?, ?, ?)"
         );
         $statement->bind_param(
-            "ississss",
+            "ississ",
             $new_id,
             $data['location'],
             $data['commitment'],
             $data['needed'],
-            $data['deadline'],
-            $data['overview'],
             $data['description'],
             $data['requirements']
         );
@@ -120,7 +119,7 @@ function get_opportunities($id)
     return get_opportunitiessearch($id);
 }
 
-// This NGO's opportunities, filtered by keywords (title, overview, duties,
+// This NGO's opportunities, filtered by keywords (title, overview (description), duties,
 // requirements) and/or place. Empty filters are ignored.
 // "applicants" and "new" are counted live from Applications;
 // "new" = applications still pending a decision.
@@ -175,7 +174,7 @@ function get_opportunity($id)
     $ngo_id = current_ngo_id();
 
     $statement = $conn->prepare(
-        "SELECT o.*, d.venue, d.hours, d.needed, d.overview, d.duties, d.needs
+        "SELECT o.*, d.venue, d.hours, d.needed, d.duties, d.needs
          FROM Opportunities o
          LEFT JOIN opportunities_dets d ON d.id = o.id
          WHERE o.id = ? AND o.ngo_id = ?"
@@ -331,13 +330,13 @@ function update_draft($id, $ngo_id, $data)
         $statement->execute();
 
         $statement = $conn->prepare(
-            "UPDATE opportunities_dets SET venue = ?, hours = ?, needed = ?, deadline = ?, overview = ?, duties = ?, needs = ?
+            "UPDATE opportunities_dets SET venue = ?, hours = ?, needed = ?, duties = ?, needs = ?
              WHERE id = ?"
         );
         $statement->bind_param(
-            "ssissssi",
-            $data['location'], $data['commitment'], $data['needed'], $data['deadline'],
-            $data['overview'], $data['description'], $data['requirements'], $id
+            "ssissi",
+            $data['location'], $data['commitment'], $data['needed'],
+            $data['description'], $data['requirements'], $id
         );
         $statement->execute();
 

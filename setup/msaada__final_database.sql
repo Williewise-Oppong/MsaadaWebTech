@@ -153,8 +153,6 @@ CREATE TABLE `opportunities_dets` (
   `id` int(11) NOT NULL,
   `hours` text NOT NULL,
   `needed` int(11) NOT NULL,
-  `deadline` text NOT NULL,
-  `overview` text NOT NULL,
   `duties` longtext NOT NULL,
   `needs` longtext NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -486,27 +484,27 @@ INSERT INTO `Opportunities` (`ngo_id`, `title`, `description`, `location`, `dead
 -- ---------- opportunities_dets (one per opportunity, same id) ----------
 -- venue = full address, hours = time commitment, deadline matches Opportunities.deadline.
 -- duties and needs use \n between items, so the page shows one bullet per line.
-INSERT INTO `opportunities_dets` (`venue`, `id`, `hours`, `needed`, `deadline`, `overview`, `duties`, `needs`) VALUES
-('Adum Community Centre, Kumasi',        1,  'Saturdays, 9am to 12pm',          4, '2027-01-15', 'Help children aged 6 to 10 build confidence in reading.',       'Read with small groups of children\nPlay simple word games\nTrack each child''s progress', 'Patience with young children\nGood spoken English or Twi'),
-('Bantama Basic School, Kumasi',        2,  'Weekdays, 3pm to 5pm',            3, '2027-01-30', 'Support pupils with their homework after school.',              'Help pupils with homework\nExplain maths and English tasks\nKeep the room tidy', 'Secondary school education or higher\nAvailable two afternoons a week'),
-('Savelugu District, Tamale',           3,  'Two days a week',                 2, '2027-02-10', 'Help keep village boreholes working and safe.',                 'Check boreholes for faults\nReplace worn parts\nRecord repairs', 'Basic plumbing or mechanical skills\nAble to travel to villages'),
-('Tamale Metro Schools',                4,  'One full day',                    6, '2027-02-20', 'Teach handwashing and safe water storage in schools.',          'Run handwashing demonstrations\nHand out leaflets\nAnswer pupils'' questions', 'Comfortable speaking to groups\nDagbani is a plus'),
-('Victoria Park Beach, Cape Coast',     5,  'First Saturday of each month',    1, '2027-01-10', 'Lead a team of volunteers on our monthly beach clean-ups.',     'Brief volunteers on safety\nSort waste for recycling\nReport how much was collected', 'Leadership experience\nAble to work outdoors in the sun'),
-('Fosu Lagoon, Cape Coast',             6,  'One Saturday, 7am to 1pm',       15, '2027-03-01', 'Plant and care for mangrove seedlings along the lagoon.',       'Plant mangrove seedlings\nWater young plants\nPhotograph the site for records', 'Happy to get muddy\nNo experience needed'),
-('Nima Community Hall, Accra',          7,  'Saturdays, 10am to 2pm',          8, '2027-01-05', 'Prepare and serve hot meals to families in need.',              'Chop and cook food\nServe meals\nClean the kitchen afterwards', 'Basic food hygiene\nFriendly and respectful'),
-('Chop Bar of Kindness Office',      8,  'Ten hours a week',                1, '2027-02-01', 'Organise food donations from shops and churches.',              'Contact shops and churches\nPlan pick-up times\nKeep a record of donations', 'Good organisation skills\nComfortable making phone calls'),
-('Osu Community Library, Accra',        9,  'Sundays, 2pm to 4pm',             3, '2027-01-20', 'Read stories aloud to children at our community library.',      'Read stories aloud\nLead a short activity after each story\nHelp children choose books', 'Confident reading aloud\nEnjoys working with children'),
-('Osu Story House Warehouse, Accra',     10, 'One weekend',                     5, '2027-02-15', 'Sort, label and shelve donated books.',                         'Sort books by age group\nLabel and cover books\nShelve books in the library', 'Careful and organised\nNo experience needed'),
-('Villages around Ho',                  11, 'One Saturday, 8am to 4pm',        6, '2027-01-25', 'Help nurses run blood pressure and sugar checks in villages.',  'Register patients\nHelp nurses with checks\nGive out health leaflets', 'Health background is a plus\nEwe is a plus'),
-('Ho Municipal Health Directorate',     12, 'Six hours a week',                4, '2027-02-28', 'Give short talks on malaria prevention in communities.',        'Give short community talks\nShow how to use mosquito nets\nAnswer questions', 'Confident public speaker\nHealth or nursing knowledge'),
-('Sunyani Seedlings Nursery, Sunyani',          13, 'Saturdays, 7am to 11am',          5, '2026-11-30', 'Water and pot seedlings at our tree nursery.',                  'Water seedlings\nFill pots with soil\nMove plants into shade', 'Happy to work outdoors\nNo experience needed'),
-('Sunyani Methodist School',            14, 'One Friday, 9am to 2pm',         10, '2027-03-15', 'Plant fruit trees with pupils at a local school.',              'Dig planting holes\nShow pupils how to plant\nWater the new trees', 'Good with children\nAble to do light digging'),
-('Takoradi Sports Stadium Pitch',       15, 'Saturdays, 8am to 11am',          2, '2027-01-31', 'Coach a football team of 12 to 15 year olds.',                  'Run training sessions\nCoach at weekend matches\nTeach fair play', 'Coaching or playing experience\nGood with teenagers'),
-('Harbour City Youth Centre',           16, 'One afternoon',                   3, '2027-02-12', 'Help young people write their first CV.',                       'Help young people write a CV\nGive interview tips\nPrint finished CVs', 'Good written English\nWork experience to share'),
-('Code Queens Lab, East Legon, Accra',   17, 'Wednesdays, 4pm to 6pm',          4, '2027-01-18', 'Teach girls basic HTML and CSS at our weekly club.',            'Teach HTML and CSS basics\nHelp girls fix their code\nShare your career story', 'Can build a simple website\nPatient and encouraging'),
-('Online (video calls)',                18, 'Three hours a week',              5, '2027-02-05', 'Tutor girls in maths over video calls.',                        'Tutor one girl at a time\nSet short practice tasks\nReport progress monthly', 'Strong maths skills\nReliable internet connection'),
-('Koforidua Regional Hospital',         19, 'Tuesdays, 10am to 12pm',          2, '2027-02-22', 'Help midwives run classes for expectant mothers.',              'Set up the classroom\nRegister mothers\nHand out learning materials', 'Calm and caring\nTwi is a plus'),
-('Mama Pikin Office, Koforidua',       20, 'Two Saturdays',                   6, '2027-03-05', 'Collect and pack baby supplies for new mothers.',               'Collect donated items\nPack supply bags\nKeep a list of what is given out', 'Organised\nNo experience needed');
+INSERT INTO `opportunities_dets` (`venue`, `id`, `hours`, `needed`, `duties`, `needs`) VALUES
+('Adum Community Centre, Kumasi',        1,  'Saturdays, 9am to 12pm',          4, 'Read with small groups of children\nPlay simple word games\nTrack each child''s progress', 'Patience with young children\nGood spoken English or Twi'),
+('Bantama Basic School, Kumasi',        2,  'Weekdays, 3pm to 5pm',            3, 'Help pupils with homework\nExplain maths and English tasks\nKeep the room tidy', 'Secondary school education or higher\nAvailable two afternoons a week'),
+('Savelugu District, Tamale',           3,  'Two days a week',                 2, 'Check boreholes for faults\nReplace worn parts\nRecord repairs', 'Basic plumbing or mechanical skills\nAble to travel to villages'),
+('Tamale Metro Schools',                4,  'One full day',                    6, 'Run handwashing demonstrations\nHand out leaflets\nAnswer pupils'' questions', 'Comfortable speaking to groups\nDagbani is a plus'),
+('Victoria Park Beach, Cape Coast',     5,  'First Saturday of each month',    1, 'Brief volunteers on safety\nSort waste for recycling\nReport how much was collected', 'Leadership experience\nAble to work outdoors in the sun'),
+('Fosu Lagoon, Cape Coast',             6,  'One Saturday, 7am to 1pm',       15, 'Plant mangrove seedlings\nWater young plants\nPhotograph the site for records', 'Happy to get muddy\nNo experience needed'),
+('Nima Community Hall, Accra',          7,  'Saturdays, 10am to 2pm',          8, 'Chop and cook food\nServe meals\nClean the kitchen afterwards', 'Basic food hygiene\nFriendly and respectful'),
+('Chop Bar of Kindness Office',      8,  'Ten hours a week',                1, 'Contact shops and churches\nPlan pick-up times\nKeep a record of donations', 'Good organisation skills\nComfortable making phone calls'),
+('Osu Community Library, Accra',        9,  'Sundays, 2pm to 4pm',             3, 'Read stories aloud\nLead a short activity after each story\nHelp children choose books', 'Confident reading aloud\nEnjoys working with children'),
+('Osu Story House Warehouse, Accra',     10, 'One weekend',                     5, 'Sort books by age group\nLabel and cover books\nShelve books in the library', 'Careful and organised\nNo experience needed'),
+('Villages around Ho',                  11, 'One Saturday, 8am to 4pm',        6, 'Register patients\nHelp nurses with checks\nGive out health leaflets', 'Health background is a plus\nEwe is a plus'),
+('Ho Municipal Health Directorate',     12, 'Six hours a week',                4, 'Give short community talks\nShow how to use mosquito nets\nAnswer questions', 'Confident public speaker\nHealth or nursing knowledge'),
+('Sunyani Seedlings Nursery, Sunyani',          13, 'Saturdays, 7am to 11am',          5, 'Water seedlings\nFill pots with soil\nMove plants into shade', 'Happy to work outdoors\nNo experience needed'),
+('Sunyani Methodist School',            14, 'One Friday, 9am to 2pm',         10, 'Dig planting holes\nShow pupils how to plant\nWater the new trees', 'Good with children\nAble to do light digging'),
+('Takoradi Sports Stadium Pitch',       15, 'Saturdays, 8am to 11am',          2, 'Run training sessions\nCoach at weekend matches\nTeach fair play', 'Coaching or playing experience\nGood with teenagers'),
+('Harbour City Youth Centre',           16, 'One afternoon',                   3, 'Help young people write a CV\nGive interview tips\nPrint finished CVs', 'Good written English\nWork experience to share'),
+('Code Queens Lab, East Legon, Accra',   17, 'Wednesdays, 4pm to 6pm',          4, 'Teach HTML and CSS basics\nHelp girls fix their code\nShare your career story', 'Can build a simple website\nPatient and encouraging'),
+('Online (video calls)',                18, 'Three hours a week',              5, 'Tutor one girl at a time\nSet short practice tasks\nReport progress monthly', 'Strong maths skills\nReliable internet connection'),
+('Koforidua Regional Hospital',         19, 'Tuesdays, 10am to 12pm',          2, 'Set up the classroom\nRegister mothers\nHand out learning materials', 'Calm and caring\nTwi is a plus'),
+('Mama Pikin Office, Koforidua',       20, 'Two Saturdays',                   6, 'Collect donated items\nPack supply bags\nKeep a list of what is given out', 'Organised\nNo experience needed');
 
 -- ---------- Opportunity_Skills (one main skill per opportunity) ----------
 INSERT INTO `Opportunity_Skills` (`opportunity_id`, `skill`) VALUES

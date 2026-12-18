@@ -296,14 +296,15 @@ function search_opportunities($volunteer_id, $filters, $per_page = 10)
     // Every word typed must appear somewhere (title, details, organisation or skill).
     $words = array_slice(array_filter(preg_split('/\s+/', $filters['keywords'])), 0, 5);
     foreach ($words as $word) {
+        // 6 places to look, so 6 values to bind
         $where .= " AND (o.title LIKE ? ESCAPE '|' OR o.description LIKE ? ESCAPE '|'
-                    OR d.overview LIKE ? ESCAPE '|' OR d.duties LIKE ? ESCAPE '|'
+                    OR d.duties LIKE ? ESCAPE '|'
                     OR d.needs LIKE ? ESCAPE '|' OR n.org_name LIKE ? ESCAPE '|'
                     OR EXISTS (SELECT 1 FROM Opportunity_Skills os
                                WHERE os.opportunity_id = o.id AND os.skill LIKE ? ESCAPE '|'))";
         $like = like_pattern($word);
-        $types .= 'sssssss';
-        array_push($params, $like, $like, $like, $like, $like, $like, $like);
+        $types .= 'ssssss';
+        array_push($params, $like, $like, $like, $like, $like, $like);
     }
     if ($filters['place'] !== '') {
         $where .= " AND (o.location LIKE ? ESCAPE '|' OR d.venue LIKE ? ESCAPE '|')";
@@ -342,7 +343,7 @@ function search_opportunities($volunteer_id, $filters, $per_page = 10)
         'title'   => 'o.title ASC, o.id ASC',
     ];
     $sql = "SELECT o.id, o.title, o.description, o.location, o.commitment, o.deadline, o.posted,
-                   n.org_name, d.overview, d.needed,
+                   n.org_name, d.needed,
                    DATEDIFF(o.deadline, CURDATE()) AS days_left,
                    (SELECT COUNT(*) FROM Opportunity_Skills os
                       JOIN Volunteer_Skills vs ON vs.skill = os.skill AND vs.user_id = ?
@@ -381,7 +382,7 @@ function get_opportunity($id, $volunteer_id)
     $statement = $conn->prepare(
         "SELECT o.id, o.ngo_id, o.title, o.description, o.location, o.deadline, o.status, o.posted, o.commitment,
                 DATEDIFF(o.deadline, CURDATE()) AS days_left,
-                d.venue, d.hours, d.needed, d.overview, d.duties, d.needs,
+                d.venue, d.hours, d.needed, d.duties, d.needs,
                 n.org_name, n.mission, n.location AS org_location, n.focus_area, n.company_size, nu.verified,
                 a.application_id AS my_application_id, COALESCE(a.status, 'pending') AS my_status
          FROM Opportunities o
