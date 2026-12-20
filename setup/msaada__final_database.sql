@@ -2,10 +2,10 @@
 -- The final Msaada database: all the tables and the sample data, in one file.
 --
 -- HOW TO USE IT
---   1. Create or pick an empty database (on the school server, use your own database).
+--   . Create or pick an empty database (on the school server, use your own database).
 --   2. Select it in phpMyAdmin, open the Import tab and choose this file.
 --      (Or, in a terminal:  mysql -u root msaada < setup/msaada__final_database.sql)
---   It has no CREATE DATABASE or USE line, so it goes into whichever database you picked.
+--  1 It has no CREATE DATABASE or USE line, so it goes into whichever database you picked.
 --
 -- WARNING: importing it again deletes the Msaada tables and starts them fresh.
 --

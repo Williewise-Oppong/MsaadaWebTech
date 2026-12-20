@@ -6,8 +6,6 @@
 --     Volunteer   demo.volunteer@msaada.test   password: MsaadaDemo26
 --     NGO         demo.ngo@msaada.test         password: MsaadaDemo26
 --
--- Plus one admin for the markers (section 5). It is NOT shown on the site.
--- Give its log in to the teaching staff privately:
 --     Admin       demo.admin@msaada.test       password: MsaadaAdmin26
 --
 -- HOW TO USE IT
