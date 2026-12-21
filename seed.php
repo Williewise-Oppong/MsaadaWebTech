@@ -2,6 +2,7 @@
 // seed.php - adds one demo NGO with three opportunities.
 // Safe to run twice: the second time does nothing.
 // Terminal only:  /Applications/XAMPP/xamppfiles/bin/php seed.php
+// @author Ewurakua Amoah
 if (PHP_SAPI !== 'cli') {   // browser? stop
     http_response_code(404);
     exit;
@@ -54,15 +55,15 @@ try {
          VALUES (?, ?, ?, ?, ?, 'open', 0, 0, CURDATE(), ?)"
     );
     $details = $conn->prepare(
-        "INSERT INTO opportunities_dets (id, venue, hours, needed, deadline, overview, duties, needs)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+        "INSERT INTO opportunities_dets (id, venue, hours, needed, duties, needs)
+         VALUES (?, ?, ?, ?, ?, ?)"
     );
     foreach ($opportunities as [$title, $overview, $place, $deadline, $commitment, $needed, $tasks, $needs]) {
         $card->bind_param("isssss", $ngo_id, $title, $overview, $place, $deadline, $commitment);
         $card->execute();
         $id = $conn->insert_id;   // the new id
 
-        $details->bind_param("ississss", $id, $place, $commitment, $needed, $deadline, $overview, $tasks, $needs);
+        $details->bind_param("ississ", $id, $place, $commitment, $needed, $tasks, $needs);
         $details->execute();
     }
 

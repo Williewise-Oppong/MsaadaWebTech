@@ -4,12 +4,11 @@
 // The page files never write SQL: they call a function from here.
 // (Same idea as ngo/includes/functions.php.)
 //
-// Table names are written exactly as in msaada-2.sql (for example Volunteer_Profiles).
 // A Linux server treats Volunteer_Profiles and volunteer_profiles as two different tables.
 // An application with no status in the database (the column allows NULL) counts as pending,
 // the same as on the NGO pages.
 //
-// @author King Kwabenna
+// @author King Kwabenna, Ewurakua Amoah 
 
 require_once __DIR__ . '/../../database.php';        // gives us $conn and h()
 require_once __DIR__ . '/../../includes/common.php'; // text helpers shared with the public pages
@@ -297,14 +296,15 @@ function search_opportunities($volunteer_id, $filters, $per_page = 10)
     // Every word typed must appear somewhere (title, details, organisation or skill).
     $words = array_slice(array_filter(preg_split('/\s+/', $filters['keywords'])), 0, 5);
     foreach ($words as $word) {
+        // 6 places to look, so 6 values to bind
         $where .= " AND (o.title LIKE ? ESCAPE '|' OR o.description LIKE ? ESCAPE '|'
-                    OR d.overview LIKE ? ESCAPE '|' OR d.duties LIKE ? ESCAPE '|'
+                    OR d.duties LIKE ? ESCAPE '|'
                     OR d.needs LIKE ? ESCAPE '|' OR n.org_name LIKE ? ESCAPE '|'
                     OR EXISTS (SELECT 1 FROM Opportunity_Skills os
                                WHERE os.opportunity_id = o.id AND os.skill LIKE ? ESCAPE '|'))";
         $like = like_pattern($word);
-        $types .= 'sssssss';
-        array_push($params, $like, $like, $like, $like, $like, $like, $like);
+        $types .= 'ssssss';
+        array_push($params, $like, $like, $like, $like, $like, $like);
     }
     if ($filters['place'] !== '') {
         $where .= " AND (o.location LIKE ? ESCAPE '|' OR d.venue LIKE ? ESCAPE '|')";
@@ -343,7 +343,7 @@ function search_opportunities($volunteer_id, $filters, $per_page = 10)
         'title'   => 'o.title ASC, o.id ASC',
     ];
     $sql = "SELECT o.id, o.title, o.description, o.location, o.commitment, o.deadline, o.posted,
-                   n.org_name, d.overview, d.needed,
+                   n.org_name, d.needed,
                    DATEDIFF(o.deadline, CURDATE()) AS days_left,
                    (SELECT COUNT(*) FROM Opportunity_Skills os
                       JOIN Volunteer_Skills vs ON vs.skill = os.skill AND vs.user_id = ?
@@ -382,7 +382,7 @@ function get_opportunity($id, $volunteer_id)
     $statement = $conn->prepare(
         "SELECT o.id, o.ngo_id, o.title, o.description, o.location, o.deadline, o.status, o.posted, o.commitment,
                 DATEDIFF(o.deadline, CURDATE()) AS days_left,
-                d.venue, d.hours, d.needed, d.overview, d.duties, d.needs,
+                d.venue, d.hours, d.needed, d.duties, d.needs,
                 n.org_name, n.mission, n.location AS org_location, n.focus_area, n.company_size, nu.verified,
                 a.application_id AS my_application_id, COALESCE(a.status, 'pending') AS my_status
          FROM Opportunities o
@@ -390,7 +390,7 @@ function get_opportunity($id, $volunteer_id)
          JOIN Users nu ON nu.user_id = o.ngo_id
          LEFT JOIN opportunities_dets d ON d.id = o.id
          LEFT JOIN Applications a ON a.opportunity_id = o.id AND a.volunteer_id = ?
-         WHERE o.id = ? AND nu.status = 'allowed'
+         WHERE o.id = ? AND nu.status = 'allowed' AND o.status <> 'deleted'
            AND (o.status IN ('open', 'paused', 'closed') OR a.application_id IS NOT NULL)
          ORDER BY a.application_id DESC
          LIMIT 1"

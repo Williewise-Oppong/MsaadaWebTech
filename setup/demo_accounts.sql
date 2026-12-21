@@ -6,8 +6,10 @@
 --     Volunteer   demo.volunteer@msaada.test   password: MsaadaDemo26
 --     NGO         demo.ngo@msaada.test         password: MsaadaDemo26
 --
+--     Admin       demo.admin@msaada.test       password: MsaadaAdmin26
+--
 -- HOW TO USE IT
---   1. Import the team database first (msaada-2.sql).
+--   1. Import the team database first.
 --   2. Select the msaada database in phpMyAdmin, open the Import tab and choose this file.
 --      (Or, in a terminal:  mysql -u root msaada < setup/demo_accounts.sql)
 --   3. To show the accounts on the log in page and the About page, set 'show_demo_accounts' => true
@@ -81,16 +83,16 @@ SELECT @demo_ngo, 'Community Garden Helper',
 FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM Opportunities WHERE ngo_id = @demo_ngo AND title = 'Community Garden Helper');
 
-INSERT INTO opportunities_dets (id, venue, hours, needed, deadline, overview, duties, needs)
-SELECT o.id, 'Demo Library, Osu, Accra', 'Saturdays, 10am to 12pm', 3, o.deadline, o.description,
+INSERT INTO opportunities_dets (id, venue, hours, needed, duties, needs)
+SELECT o.id, 'Demo Library, Osu, Accra', 'Saturdays, 10am to 12pm', 3,
        'Read aloud with a small group of children\nHelp children choose books\nTidy the reading corner',
        'Patience with children\nAvailable on Saturday mornings'
 FROM Opportunities o
 WHERE o.ngo_id = @demo_ngo AND o.title = 'Weekend Reading Buddy'
   AND NOT EXISTS (SELECT 1 FROM opportunities_dets d WHERE d.id = o.id);
 
-INSERT INTO opportunities_dets (id, venue, hours, needed, deadline, overview, duties, needs)
-SELECT o.id, 'Labone Community Garden, Accra', 'Two afternoons a week', 5, o.deadline, o.description,
+INSERT INTO opportunities_dets (id, venue, hours, needed, duties, needs)
+SELECT o.id, 'Labone Community Garden, Accra', 'Two afternoons a week', 5,
        'Prepare the beds and plant seedlings\nWater and weed the plots\nHarvest and share the vegetables',
        'Comfortable working outdoors\nAble to lift light tools and watering cans'
 FROM Opportunities o
@@ -127,3 +129,11 @@ UPDATE Applications
 SET status = 'pending'
 WHERE volunteer_id = @demo_volunteer
   AND opportunity_id IN (SELECT id FROM Opportunities WHERE ngo_id = @demo_ngo AND title = 'Weekend Reading Buddy');
+
+-- 5. A demo admin for the markers (not shown on the site) ------------------------------------------
+-- @author Ewurakua Amoah
+
+INSERT INTO Users (email, password, role, status, created_at)
+SELECT 'demo.admin@msaada.test', '$2y$10$sxjJ6xNiYEZTHiSAy.qi..7NrA0izjMTgx6ti7ZApuT5vRAtpUF1C', 2, 'allowed', NOW()
+FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM Users WHERE email = 'demo.admin@msaada.test');

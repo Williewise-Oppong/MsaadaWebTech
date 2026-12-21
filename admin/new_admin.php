@@ -1,6 +1,8 @@
 <?php
 // admin/new_admin.php
 // Create another admin account (email + password).
+//
+// @author Ewurakua Amoah
 
 require_once __DIR__ . '/includes/init.php';
 

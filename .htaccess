@@ -2,6 +2,8 @@
 #
 # Block .sql files: they hold emails and passwords.
 # They can still be imported in phpMyAdmin.
+#
+# @author Ewurakua Amoah
 <FilesMatch "\.sql$">
     Require all denied
 </FilesMatch>

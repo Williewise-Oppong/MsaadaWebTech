@@ -5,7 +5,7 @@
 // The class names are the ones in css/style.css (lolo's stylesheet) plus a few extra ones in
 // css/extra.css and volunteer/css/volunteer.css.
 //
-// @author King Kwabenna
+// @author King Kwabenna, Ewurakua Amoah 
 
 // ---------- Icons ----------
 // Returns an inline SVG icon. It takes its colour from the text around it.
@@ -191,9 +191,7 @@ function search_filters($filters, $has_skills)
 function opportunity_card($opportunity)
 {
     $place = place_text($opportunity['location'], $opportunity['commitment']);
-    $summary = $opportunity['overview'] !== null && $opportunity['overview'] !== ''
-        ? $opportunity['overview']
-        : $opportunity['description'];
+    $summary = (string) $opportunity['description'];   // the short overview
     $days    = $opportunity['days_left'] === null ? null : (int) $opportunity['days_left'];
     $urgent  = ($days !== null && $days <= 7) ? ' oppurgent' : '';
     ?>
@@ -317,9 +315,8 @@ function opportunity_info($opportunity)
 // The "Full description" section.
 function opportunity_description($opportunity)
 {
-    $overview = $opportunity['overview'] ?: $opportunity['description'];
     echo '<section class="section"><h2 class="sectiontitle">Full description</h2>';
-    echo '<h3 class="subtitle">Overview</h3><p class="bodytext">' . e($overview) . '</p>';
+    echo '<h3 class="subtitle">Overview</h3><p class="bodytext">' . e($opportunity['description']) . '</p>';
     if (count(split_lines($opportunity['duties'])) > 0) {
         echo '<h3 class="subtitle">What you will do</h3>';
         bullets($opportunity['duties']);
@@ -473,15 +470,16 @@ function withdraw_form($application)
 function application_card($application)
 {
     $place = place_text($application['location'], $application['commitment']);
-    $gone  = $application['ngo_status'] !== 'allowed';   // NGO blocked (or back to pending)
+    $gone    = $application['ngo_status'] !== 'allowed';             // NGO blocked (or back to pending)
+    $removed = $application['opportunity_status'] === 'deleted';      // NGO deleted the opportunity
     ?>
     <article class="oppcard appcard">
         <div class="oppbody">
-            <?php if ($gone) { ?>
+            <?php if ($gone || $removed) { ?>
                 <!-- No link: the opportunity page can't be opened any more -->
                 <span class="oppname"><?php echo e($application['title']); ?></span>
                 <span class="opporg"><?php echo e($application['org_name']); ?></span>
-                <span class="oppmeta">This organisation is no longer on Msaada.</span>
+                <span class="oppmeta"><?php echo $gone ? 'This organisation is no longer on Msaada.' : 'Opportunity has been removed.'; ?></span>
             <?php } else { ?>
                 <a class="oppname applink" href="opportunity.php?id=<?php echo (int) $application['opportunity_id']; ?>"><?php echo e($application['title']); ?></a>
                 <span class="opporg"><?php echo e($application['org_name']); ?></span>

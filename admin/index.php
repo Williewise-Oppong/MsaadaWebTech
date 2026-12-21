@@ -1,6 +1,8 @@
 <?php
 // admin/index.php
 // The list of users, with tabs (Needs review, NGOs ...) and a search box.
+//
+// @author Ewurakua Amoah
 
 require_once __DIR__ . '/includes/init.php';
 

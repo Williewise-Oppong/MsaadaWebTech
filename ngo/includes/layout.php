@@ -1,6 +1,8 @@
 <?php
 // layout.php
 // The parts that wrap every page: header at the top, footer at the bottom.
+//
+// @author Ewurakua Amoah
 
 // The top bar. $current_page decides which menu link gets the green underline.
 // Use 'opportunities', 'post' or 'profile'.

@@ -1,5 +1,6 @@
 <?php
 // register.php - volunteer sign up. NGOs register on ngo/signup.php.
+// @author Ewurakua Amoah 
 require_once __DIR__ . '/includes/common.php';
 start_session();
 require_once __DIR__ . '/includes/accounts.php';

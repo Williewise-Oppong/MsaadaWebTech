@@ -1,62 +1,14 @@
 <?php
 // includes/accounts.php
 // Account work: log in, log in limit, password change, sign up, About numbers.
-// Table names match msaada-2.sql.
 //
 // Roles:    0 = volunteer, 1 = NGO, 2 = admin
 // Statuses: 'pending' (new NGO), 'allowed', 'blocked'
 //
-// @author King Kwabenna
+// @author King Kwabenna, Ewurakua Amoah 
 
 require_once __DIR__ . '/../database.php';   // $conn, app_setting(), h()
 require_once __DIR__ . '/common.php';
-
-// ---------- Database updates ----------
-
-// Add new tables and columns if they are missing.
-// So nobody has to re-import the database.
-function update_schema()
-{
-    global $conn;
-
-    // Wrong passwords (for the log in limit)
-    $conn->query(
-        "CREATE TABLE IF NOT EXISTS Login_Attempts (
-            id INT AUTO_INCREMENT PRIMARY KEY,
-            attempt_key CHAR(64) NOT NULL,
-            attempted_at DATETIME NOT NULL,
-            INDEX (attempt_key, attempted_at)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
-    );
-
-    // Every admin decision, shown on the admin's user page
-    $conn->query(
-        "CREATE TABLE IF NOT EXISTS Admin_History (
-            id INT AUTO_INCREMENT PRIMARY KEY,
-            user_id INT NOT NULL,
-            admin_id INT NOT NULL,
-            change_text VARCHAR(255) NOT NULL,
-            reason VARCHAR(255) NOT NULL DEFAULT '',
-            changed_at DATETIME NOT NULL,
-            INDEX (user_id)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
-    );
-
-    // New columns in Users
-    $has_columns = $conn->query("SHOW COLUMNS FROM Users LIKE 'verified'")->num_rows > 0;
-    if (!$has_columns) {
-        $conn->query(
-            "ALTER TABLE Users
-                ADD COLUMN status VARCHAR(20) NOT NULL DEFAULT 'allowed',
-                ADD COLUMN verified TINYINT(1) NOT NULL DEFAULT 0,
-                ADD COLUMN note TEXT NULL,
-                ADD COLUMN created_at DATETIME NULL"
-        );
-        // NGOs that were already here count as confirmed
-        $conn->query("UPDATE Users SET verified = 1 WHERE role = 1");
-    }
-}
-update_schema();
 
 // ---------- Account status ----------
 

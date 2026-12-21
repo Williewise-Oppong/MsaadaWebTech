@@ -1,20 +1,17 @@
--- sample_data.sql
--- Sample data for the msaada database.
--- Run schema.sql first (it creates empty tables), then run this file.
+-- setup/msaada__final_database.sql
+-- The final Msaada database: all the tables and the sample data
+-- HOW TO USE IT
+--   . Create or pick an empty database (on the school server, use your own database).
+--   2. Select it in phpMyAdmin, open the Import tab and choose this file.
+--      (Or, in a terminal:  mysql -u root msaada < setup/msaada__final_database.sql)
+--  1 It has no CREATE DATABASE or USE line, so it goes into whichever database you picked.
 --
--- Rows per table:
---   Users 21 (ids 1-10 are NGOs, ids 11-20 are volunteers, id 21 is the admin)
---   NGO_Profiles 10, Volunteer_Profiles 10 (one per user of that role)
---   Volunteer_Skills 20, Opportunities 20, opportunities_dets 20,
---   Opportunity_Skills 20, Applications 20
+-- WARNING: importing it again deletes the Msaada tables and starts them fresh.
 --
--- Rules the data follows, so it stays consistent:
---   * Each NGO posts 2 opportunities (NGO 1 owns opportunities 1 and 2, NGO 2 owns 3 and 4, ...).
---   * Opportunities.applicants = number of rows in Applications for that opportunity.
---   * Opportunities.new        = number of those applications still 'pending'.
---   * Draft, paused and closed opportunities have no applications.
---   * An application's phone number is the volunteer's phone number.
+-- For the demo accounts, import setup/demo_accounts.sql afterwards.
 --
+-- @author Ewurakua Amoah
+
 -- Login details (passwords are stored as bcrypt hashes, so password_verify() works):
 --   id  email                            password
 --    1  readwithus@littlereaders.org.gh     littlereaders123
@@ -39,7 +36,341 @@
 --   20  nurse.dzifa@outlook.com             dzifa123
 --   21  admin@msaada.org.gh                 msaadaadmin123   (admin)
 
-USE `msaada`;
+-- Turn off foreign key checks while the tables are dropped and filled
+SET FOREIGN_KEY_CHECKS = 0;
+
+-- Drop every Msaada table first, so an import over an old copy starts fresh.
+DROP TABLE IF EXISTS `Applications`, `Opportunity_Skills`, `opportunities_dets`, `Opportunities`,
+                     `Volunteer_Skills`, `Volunteer_Profiles`, `NGO_Profiles`, `Users`,
+                     `Admin_History`, `Login_Attempts`;
+
+-- ==================================== TABLES ====================================
+
+-- phpMyAdmin SQL Dump
+-- version 5.2.1
+-- https://www.phpmyadmin.net/
+--
+-- Host: localhost
+-- Generation Time: Dec 03, 2026 at 08:39 PM
+-- Server version: 10.4.28-MariaDB
+-- PHP Version: 8.2.4
+--
+-- @author Ewurakua Amoah (Users status columns, Admin_History, Login_Attempts)
+
+SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
+START TRANSACTION;
+SET time_zone = "+00:00";
+
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
+
+--
+-- Database: `msaada`
+--
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `Applications`
+--
+
+DROP TABLE IF EXISTS `Applications`;
+CREATE TABLE `Applications` (
+  `application_id` int(11) NOT NULL,
+  `opportunity_id` int(11) NOT NULL,
+  `volunteer_id` int(11) NOT NULL,
+  `message` text DEFAULT NULL,
+  `status` enum('accepted','pending','rejected') DEFAULT NULL,
+  `experience` text NOT NULL,
+  `phone` varchar(15) NOT NULL,
+  `availability` text NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `NGO_Profiles`
+--
+
+DROP TABLE IF EXISTS `NGO_Profiles`;
+CREATE TABLE `NGO_Profiles` (
+  `user_id` int(11) NOT NULL,
+  `org_name` varchar(100) NOT NULL,
+  `mission` text DEFAULT NULL,
+  `location` varchar(100) DEFAULT NULL,
+  `focus_area` varchar(100) DEFAULT NULL,
+  `company_size` varchar(50) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `Opportunities`
+--
+
+DROP TABLE IF EXISTS `Opportunities`;
+CREATE TABLE `Opportunities` (
+  `id` int(11) NOT NULL,
+  `ngo_id` int(11) NOT NULL,
+  `title` varchar(100) NOT NULL,
+  `description` text DEFAULT NULL,
+  `location` varchar(100) DEFAULT NULL,
+  `deadline` date DEFAULT NULL,
+  `status` varchar(50) DEFAULT NULL,
+  `applicants` int(100) NOT NULL,
+  `new` int(100) NOT NULL,
+  `posted` date NOT NULL,
+  `commitment` varchar(300) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `opportunities_dets`
+--
+
+DROP TABLE IF EXISTS `opportunities_dets`;
+CREATE TABLE `opportunities_dets` (
+  `venue` varchar(1000) NOT NULL,
+  `id` int(11) NOT NULL,
+  `hours` text NOT NULL,
+  `needed` int(11) NOT NULL,
+  `duties` longtext NOT NULL,
+  `needs` longtext NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `Opportunity_Skills`
+--
+
+DROP TABLE IF EXISTS `Opportunity_Skills`;
+CREATE TABLE `Opportunity_Skills` (
+  `opportunity_id` int(11) NOT NULL,
+  `skill` varchar(100) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `Admin_History`
+-- One row per admin decision (status, Verified badge).
+-- An older database gets this table from setup/changes.sql.
+--
+
+CREATE TABLE IF NOT EXISTS `Admin_History` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) NOT NULL,
+  `admin_id` int(11) NOT NULL,
+  `change_text` varchar(255) NOT NULL,
+  `reason` varchar(255) NOT NULL DEFAULT '',
+  `changed_at` datetime NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `user_id` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `Login_Attempts`
+-- One row per wrong password. Used to lock log in.
+-- An older database gets this table from setup/changes.sql.
+--
+
+CREATE TABLE IF NOT EXISTS `Login_Attempts` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `attempt_key` char(64) NOT NULL,
+  `attempted_at` datetime NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `attempt_key` (`attempt_key`,`attempted_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `Users`
+--
+
+DROP TABLE IF EXISTS `Users`;
+CREATE TABLE `Users` (
+  `user_id` int(11) NOT NULL,
+  `email` varchar(100) NOT NULL,
+  `password` varchar(100) NOT NULL,
+  `role` int(11) DEFAULT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'allowed',
+  `verified` tinyint(1) NOT NULL DEFAULT 0,
+  `note` text DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `Volunteer_Profiles`
+--
+
+DROP TABLE IF EXISTS `Volunteer_Profiles`;
+CREATE TABLE `Volunteer_Profiles` (
+  `id` int(11) NOT NULL,
+  `first_name` varchar(100) NOT NULL,
+  `last_name` varchar(100) NOT NULL,
+  `bio` text DEFAULT NULL,
+  `location` varchar(100) DEFAULT NULL,
+  `email` varchar(50) NOT NULL,
+  `phone` varchar(15) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `Volunteer_Skills`
+--
+
+DROP TABLE IF EXISTS `Volunteer_Skills`;
+CREATE TABLE `Volunteer_Skills` (
+  `user_id` int(11) NOT NULL,
+  `skill` varchar(100) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Indexes for dumped tables
+--
+
+--
+-- Indexes for table `Applications`
+--
+ALTER TABLE `Applications`
+  ADD PRIMARY KEY (`application_id`),
+  ADD KEY `opportunity_id` (`opportunity_id`),
+  ADD KEY `volunteer_id` (`volunteer_id`);
+
+--
+-- Indexes for table `NGO_Profiles`
+--
+ALTER TABLE `NGO_Profiles`
+  ADD PRIMARY KEY (`user_id`);
+
+--
+-- Indexes for table `Opportunities`
+--
+ALTER TABLE `Opportunities`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `ngo_id` (`ngo_id`);
+
+--
+-- Indexes for table `opportunities_dets`
+--
+ALTER TABLE `opportunities_dets`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `Opportunity_Skills`
+--
+ALTER TABLE `Opportunity_Skills`
+  ADD PRIMARY KEY (`opportunity_id`,`skill`);
+
+--
+-- Indexes for table `Users`
+--
+ALTER TABLE `Users`
+  ADD PRIMARY KEY (`user_id`),
+  ADD UNIQUE KEY `email` (`email`);
+
+--
+-- Indexes for table `Volunteer_Profiles`
+--
+ALTER TABLE `Volunteer_Profiles`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `Volunteer_Skills`
+--
+ALTER TABLE `Volunteer_Skills`
+  ADD PRIMARY KEY (`user_id`,`skill`);
+
+--
+-- AUTO_INCREMENT for dumped tables
+--
+
+--
+-- AUTO_INCREMENT for table `Applications`
+--
+ALTER TABLE `Applications`
+  MODIFY `application_id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `Opportunities`
+--
+ALTER TABLE `Opportunities`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `Users`
+--
+ALTER TABLE `Users`
+  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- Constraints for dumped tables
+--
+
+--
+-- Constraints for table `Applications`
+--
+ALTER TABLE `Applications`
+  ADD CONSTRAINT `applications_ibfk_1` FOREIGN KEY (`opportunity_id`) REFERENCES `Opportunities` (`id`),
+  ADD CONSTRAINT `applications_ibfk_2` FOREIGN KEY (`volunteer_id`) REFERENCES `Volunteer_Profiles` (`id`);
+
+--
+-- Constraints for table `NGO_Profiles`
+--
+ALTER TABLE `NGO_Profiles`
+  ADD CONSTRAINT `ngo_profiles_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `Users` (`user_id`);
+
+--
+-- Constraints for table `Opportunities`
+--
+ALTER TABLE `Opportunities`
+  ADD CONSTRAINT `opportunities_ibfk_1` FOREIGN KEY (`ngo_id`) REFERENCES `NGO_Profiles` (`user_id`);
+
+--
+-- Constraints for table `opportunities_dets`
+--
+ALTER TABLE `opportunities_dets`
+  ADD CONSTRAINT `opportunities_dets_ibfk_1` FOREIGN KEY (`id`) REFERENCES `Opportunities` (`id`);
+
+--
+-- Constraints for table `Opportunity_Skills`
+--
+ALTER TABLE `Opportunity_Skills`
+  ADD CONSTRAINT `opportunity_skills_ibfk_1` FOREIGN KEY (`opportunity_id`) REFERENCES `Opportunities` (`id`);
+
+--
+-- Constraints for table `Volunteer_Profiles`
+--
+ALTER TABLE `Volunteer_Profiles`
+  ADD CONSTRAINT `volunteer_profiles_ibfk_1` FOREIGN KEY (`id`) REFERENCES `Users` (`user_id`);
+
+--
+-- Constraints for table `Volunteer_Skills`
+--
+ALTER TABLE `Volunteer_Skills`
+  ADD CONSTRAINT `volunteer_skills_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `Volunteer_Profiles` (`id`);
+COMMIT;
+
+ALTER TABLE `Admin_History`
+  ADD CONSTRAINT `admin_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `Users` (`user_id`);
+COMMIT;
+
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+
+-- ================================= SAMPLE DATA ==============================
 
 -- ---------- Users ----------
 -- role: 1 = NGO, 0 = volunteer, 2 = admin
@@ -138,27 +469,27 @@ INSERT INTO `Opportunities` (`ngo_id`, `title`, `description`, `location`, `dead
 -- ---------- opportunities_dets (one per opportunity, same id) ----------
 -- venue = full address, hours = time commitment, deadline matches Opportunities.deadline.
 -- duties and needs use \n between items, so the page shows one bullet per line.
-INSERT INTO `opportunities_dets` (`venue`, `id`, `hours`, `needed`, `deadline`, `overview`, `duties`, `needs`) VALUES
-('Adum Community Centre, Kumasi',        1,  'Saturdays, 9am to 12pm',          4, '2027-01-15', 'Help children aged 6 to 10 build confidence in reading.',       'Read with small groups of children\nPlay simple word games\nTrack each child''s progress', 'Patience with young children\nGood spoken English or Twi'),
-('Bantama Basic School, Kumasi',        2,  'Weekdays, 3pm to 5pm',            3, '2027-01-30', 'Support pupils with their homework after school.',              'Help pupils with homework\nExplain maths and English tasks\nKeep the room tidy', 'Secondary school education or higher\nAvailable two afternoons a week'),
-('Savelugu District, Tamale',           3,  'Two days a week',                 2, '2027-02-10', 'Help keep village boreholes working and safe.',                 'Check boreholes for faults\nReplace worn parts\nRecord repairs', 'Basic plumbing or mechanical skills\nAble to travel to villages'),
-('Tamale Metro Schools',                4,  'One full day',                    6, '2027-02-20', 'Teach handwashing and safe water storage in schools.',          'Run handwashing demonstrations\nHand out leaflets\nAnswer pupils'' questions', 'Comfortable speaking to groups\nDagbani is a plus'),
-('Victoria Park Beach, Cape Coast',     5,  'First Saturday of each month',    1, '2027-01-10', 'Lead a team of volunteers on our monthly beach clean-ups.',     'Brief volunteers on safety\nSort waste for recycling\nReport how much was collected', 'Leadership experience\nAble to work outdoors in the sun'),
-('Fosu Lagoon, Cape Coast',             6,  'One Saturday, 7am to 1pm',       15, '2027-03-01', 'Plant and care for mangrove seedlings along the lagoon.',       'Plant mangrove seedlings\nWater young plants\nPhotograph the site for records', 'Happy to get muddy\nNo experience needed'),
-('Nima Community Hall, Accra',          7,  'Saturdays, 10am to 2pm',          8, '2027-01-05', 'Prepare and serve hot meals to families in need.',              'Chop and cook food\nServe meals\nClean the kitchen afterwards', 'Basic food hygiene\nFriendly and respectful'),
-('Chop Bar of Kindness Office',      8,  'Ten hours a week',                1, '2027-02-01', 'Organise food donations from shops and churches.',              'Contact shops and churches\nPlan pick-up times\nKeep a record of donations', 'Good organisation skills\nComfortable making phone calls'),
-('Osu Community Library, Accra',        9,  'Sundays, 2pm to 4pm',             3, '2027-01-20', 'Read stories aloud to children at our community library.',      'Read stories aloud\nLead a short activity after each story\nHelp children choose books', 'Confident reading aloud\nEnjoys working with children'),
-('Osu Story House Warehouse, Accra',     10, 'One weekend',                     5, '2027-02-15', 'Sort, label and shelve donated books.',                         'Sort books by age group\nLabel and cover books\nShelve books in the library', 'Careful and organised\nNo experience needed'),
-('Villages around Ho',                  11, 'One Saturday, 8am to 4pm',        6, '2027-01-25', 'Help nurses run blood pressure and sugar checks in villages.',  'Register patients\nHelp nurses with checks\nGive out health leaflets', 'Health background is a plus\nEwe is a plus'),
-('Ho Municipal Health Directorate',     12, 'Six hours a week',                4, '2027-02-28', 'Give short talks on malaria prevention in communities.',        'Give short community talks\nShow how to use mosquito nets\nAnswer questions', 'Confident public speaker\nHealth or nursing knowledge'),
-('Sunyani Seedlings Nursery, Sunyani',          13, 'Saturdays, 7am to 11am',          5, '2026-11-30', 'Water and pot seedlings at our tree nursery.',                  'Water seedlings\nFill pots with soil\nMove plants into shade', 'Happy to work outdoors\nNo experience needed'),
-('Sunyani Methodist School',            14, 'One Friday, 9am to 2pm',         10, '2027-03-15', 'Plant fruit trees with pupils at a local school.',              'Dig planting holes\nShow pupils how to plant\nWater the new trees', 'Good with children\nAble to do light digging'),
-('Takoradi Sports Stadium Pitch',       15, 'Saturdays, 8am to 11am',          2, '2027-01-31', 'Coach a football team of 12 to 15 year olds.',                  'Run training sessions\nCoach at weekend matches\nTeach fair play', 'Coaching or playing experience\nGood with teenagers'),
-('Harbour City Youth Centre',           16, 'One afternoon',                   3, '2027-02-12', 'Help young people write their first CV.',                       'Help young people write a CV\nGive interview tips\nPrint finished CVs', 'Good written English\nWork experience to share'),
-('Code Queens Lab, East Legon, Accra',   17, 'Wednesdays, 4pm to 6pm',          4, '2027-01-18', 'Teach girls basic HTML and CSS at our weekly club.',            'Teach HTML and CSS basics\nHelp girls fix their code\nShare your career story', 'Can build a simple website\nPatient and encouraging'),
-('Online (video calls)',                18, 'Three hours a week',              5, '2027-02-05', 'Tutor girls in maths over video calls.',                        'Tutor one girl at a time\nSet short practice tasks\nReport progress monthly', 'Strong maths skills\nReliable internet connection'),
-('Koforidua Regional Hospital',         19, 'Tuesdays, 10am to 12pm',          2, '2027-02-22', 'Help midwives run classes for expectant mothers.',              'Set up the classroom\nRegister mothers\nHand out learning materials', 'Calm and caring\nTwi is a plus'),
-('Mama Pikin Office, Koforidua',       20, 'Two Saturdays',                   6, '2027-03-05', 'Collect and pack baby supplies for new mothers.',               'Collect donated items\nPack supply bags\nKeep a list of what is given out', 'Organised\nNo experience needed');
+INSERT INTO `opportunities_dets` (`venue`, `id`, `hours`, `needed`, `duties`, `needs`) VALUES
+('Adum Community Centre, Kumasi',        1,  'Saturdays, 9am to 12pm',          4, 'Read with small groups of children\nPlay simple word games\nTrack each child''s progress', 'Patience with young children\nGood spoken English or Twi'),
+('Bantama Basic School, Kumasi',        2,  'Weekdays, 3pm to 5pm',            3, 'Help pupils with homework\nExplain maths and English tasks\nKeep the room tidy', 'Secondary school education or higher\nAvailable two afternoons a week'),
+('Savelugu District, Tamale',           3,  'Two days a week',                 2, 'Check boreholes for faults\nReplace worn parts\nRecord repairs', 'Basic plumbing or mechanical skills\nAble to travel to villages'),
+('Tamale Metro Schools',                4,  'One full day',                    6, 'Run handwashing demonstrations\nHand out leaflets\nAnswer pupils'' questions', 'Comfortable speaking to groups\nDagbani is a plus'),
+('Victoria Park Beach, Cape Coast',     5,  'First Saturday of each month',    1, 'Brief volunteers on safety\nSort waste for recycling\nReport how much was collected', 'Leadership experience\nAble to work outdoors in the sun'),
+('Fosu Lagoon, Cape Coast',             6,  'One Saturday, 7am to 1pm',       15, 'Plant mangrove seedlings\nWater young plants\nPhotograph the site for records', 'Happy to get muddy\nNo experience needed'),
+('Nima Community Hall, Accra',          7,  'Saturdays, 10am to 2pm',          8, 'Chop and cook food\nServe meals\nClean the kitchen afterwards', 'Basic food hygiene\nFriendly and respectful'),
+('Chop Bar of Kindness Office',      8,  'Ten hours a week',                1, 'Contact shops and churches\nPlan pick-up times\nKeep a record of donations', 'Good organisation skills\nComfortable making phone calls'),
+('Osu Community Library, Accra',        9,  'Sundays, 2pm to 4pm',             3, 'Read stories aloud\nLead a short activity after each story\nHelp children choose books', 'Confident reading aloud\nEnjoys working with children'),
+('Osu Story House Warehouse, Accra',     10, 'One weekend',                     5, 'Sort books by age group\nLabel and cover books\nShelve books in the library', 'Careful and organised\nNo experience needed'),
+('Villages around Ho',                  11, 'One Saturday, 8am to 4pm',        6, 'Register patients\nHelp nurses with checks\nGive out health leaflets', 'Health background is a plus\nEwe is a plus'),
+('Ho Municipal Health Directorate',     12, 'Six hours a week',                4, 'Give short community talks\nShow how to use mosquito nets\nAnswer questions', 'Confident public speaker\nHealth or nursing knowledge'),
+('Sunyani Seedlings Nursery, Sunyani',          13, 'Saturdays, 7am to 11am',          5, 'Water seedlings\nFill pots with soil\nMove plants into shade', 'Happy to work outdoors\nNo experience needed'),
+('Sunyani Methodist School',            14, 'One Friday, 9am to 2pm',         10, 'Dig planting holes\nShow pupils how to plant\nWater the new trees', 'Good with children\nAble to do light digging'),
+('Takoradi Sports Stadium Pitch',       15, 'Saturdays, 8am to 11am',          2, 'Run training sessions\nCoach at weekend matches\nTeach fair play', 'Coaching or playing experience\nGood with teenagers'),
+('Harbour City Youth Centre',           16, 'One afternoon',                   3, 'Help young people write a CV\nGive interview tips\nPrint finished CVs', 'Good written English\nWork experience to share'),
+('Code Queens Lab, East Legon, Accra',   17, 'Wednesdays, 4pm to 6pm',          4, 'Teach HTML and CSS basics\nHelp girls fix their code\nShare your career story', 'Can build a simple website\nPatient and encouraging'),
+('Online (video calls)',                18, 'Three hours a week',              5, 'Tutor one girl at a time\nSet short practice tasks\nReport progress monthly', 'Strong maths skills\nReliable internet connection'),
+('Koforidua Regional Hospital',         19, 'Tuesdays, 10am to 12pm',          2, 'Set up the classroom\nRegister mothers\nHand out learning materials', 'Calm and caring\nTwi is a plus'),
+('Mama Pikin Office, Koforidua',       20, 'Two Saturdays',                   6, 'Collect donated items\nPack supply bags\nKeep a list of what is given out', 'Organised\nNo experience needed');
 
 -- ---------- Opportunity_Skills (one main skill per opportunity) ----------
 INSERT INTO `Opportunity_Skills` (`opportunity_id`, `skill`) VALUES
@@ -207,3 +538,6 @@ INSERT INTO `Applications` (`opportunity_id`, `volunteer_id`, `message`, `status
 (15, 16, 'I mentor teenagers at a football academy and would love to coach here.',                       'pending',  'Youth mentor and coach at a football academy',               '+233554320019', 'Saturdays, 8am to 11am'), -- id 18
 (17, 12, 'I built my own website and would like to teach girls to code.',                                'pending',  'Built a personal website with HTML and CSS',                 '+233205550182', 'Wednesdays'), -- id 19
 (18, 13, 'I taught maths for thirty years and can tutor online.',                                        'accepted', 'Retired primary school teacher, thirty years',               '+233249987741', 'Three hours a week'); -- id 20
+
+-- Foreign key checks back on
+SET FOREIGN_KEY_CHECKS = 1;
