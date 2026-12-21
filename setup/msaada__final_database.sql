@@ -1,6 +1,5 @@
 -- setup/msaada__final_database.sql
--- The final Msaada database: all the tables and the sample data, in one file.
---
+-- The final Msaada database: all the tables and the sample data
 -- HOW TO USE IT
 --   . Create or pick an empty database (on the school server, use your own database).
 --   2. Select it in phpMyAdmin, open the Import tab and choose this file.
@@ -12,20 +11,7 @@
 -- For the demo accounts, import setup/demo_accounts.sql afterwards.
 --
 -- @author Ewurakua Amoah
---
--- Rows per table:
---   Users 21 (ids 1-10 are NGOs, ids 11-20 are volunteers, id 21 is the admin)
---   NGO_Profiles 10, Volunteer_Profiles 10 (one per user of that role)
---   Volunteer_Skills 20, Opportunities 20, opportunities_dets 20,
---   Opportunity_Skills 20, Applications 20
---
--- Rules the data follows, so it stays consistent:
---   * Each NGO posts 2 opportunities (NGO 1 owns opportunities 1 and 2, NGO 2 owns 3 and 4, ...).
---   * Opportunities.applicants = number of rows in Applications for that opportunity.
---   * Opportunities.new        = number of those applications still 'pending'.
---   * Draft, paused and closed opportunities have no applications.
---   * An application's phone number is the volunteer's phone number.
---
+
 -- Login details (passwords are stored as bcrypt hashes, so password_verify() works):
 --   id  email                            password
 --    1  readwithus@littlereaders.org.gh     littlereaders123
@@ -54,7 +40,6 @@
 SET FOREIGN_KEY_CHECKS = 0;
 
 -- Drop every Msaada table first, so an import over an old copy starts fresh.
--- (Dropping them one by one further down fails: the old tables still point at each other.)
 DROP TABLE IF EXISTS `Applications`, `Opportunity_Skills`, `opportunities_dets`, `Opportunities`,
                      `Volunteer_Skills`, `Volunteer_Profiles`, `NGO_Profiles`, `Users`,
                      `Admin_History`, `Login_Attempts`;
